@@ -1,4 +1,5 @@
 import 'package:caliva/theme/app_spacing.dart';
+import 'package:caliva/widgets/app_button.dart';
 import 'package:caliva/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,7 +29,11 @@ class EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 56, color: scheme.onSurfaceVariant),
+            CircleAvatar(
+              radius: 36,
+              backgroundColor: scheme.primaryContainer,
+              child: Icon(icon, size: 34, color: scheme.onPrimaryContainer),
+            ),
             const Gap(),
             Text(
               title,
@@ -44,10 +49,10 @@ class EmptyState extends StatelessWidget {
             ),
             if (actionLabel != null) ...[
               const Gap(),
-              FilledButton.icon(
+              AppPrimaryButton(
+                label: actionLabel!,
+                icon: Icons.add,
                 onPressed: onAction,
-                icon: const Icon(Icons.add),
-                label: Text(actionLabel!),
               ),
             ],
           ],

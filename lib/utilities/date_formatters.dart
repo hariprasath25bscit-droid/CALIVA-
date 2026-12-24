@@ -67,7 +67,18 @@ abstract final class DateFormatters {
     return '${-diff} days overdue';
   }
 
-  /// Number of days in [month] of [year].
+  /// Number of days in [month] of [year] (leap-year aware:
+  /// DateTime(year, month + 1, 0) is the last day of [month]).
   static int daysInMonth(int year, int month) =>
       DateTime(year, month + 1, 0).day;
+
+  /// Shifts [date] by [delta] months with correct year rollover
+  /// (Dec + 1 -> Jan of next year, Jan - 1 -> Dec of previous year),
+  /// clamping the day to the target month's length
+  /// (Jan 31 + 1 month -> Feb 28/29, never Mar 2/3).
+  static DateTime addMonths(DateTime date, int delta) {
+    final shifted = DateTime(date.year, date.month + delta, 1);
+    final day = date.day.clamp(1, daysInMonth(shifted.year, shifted.month));
+    return DateTime(shifted.year, shifted.month, day);
+  }
 }

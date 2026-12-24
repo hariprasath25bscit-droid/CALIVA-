@@ -34,11 +34,21 @@ class CulturalEntry {
   /// (same month/day this year, or next year if already passed).
   DateTime nextOccurrence({DateTime? from}) {
     final now = from ?? DateTime.now();
-    final day = typicalDay ?? 1;
-    var candidate = DateTime(now.year, typicalMonth, day);
+    // Clamp the day to the month's actual length (e.g. day 29 in a
+    // non-leap February becomes Feb 28 instead of rolling into March).
+    int clampedDay(int year) {
+      final lastDay = DateTime(year, typicalMonth + 1, 0).day;
+      return (typicalDay ?? 1).clamp(1, lastDay);
+    }
+
+    var candidate = DateTime(now.year, typicalMonth, clampedDay(now.year));
     final today = DateTime(now.year, now.month, now.day);
     if (candidate.isBefore(today)) {
-      candidate = DateTime(now.year + 1, typicalMonth, day);
+      candidate = DateTime(
+        now.year + 1,
+        typicalMonth,
+        clampedDay(now.year + 1),
+      );
     }
     return candidate;
   }

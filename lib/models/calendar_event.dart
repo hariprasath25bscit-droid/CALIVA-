@@ -24,6 +24,7 @@ class CalendarEvent {
     required this.description,
     required this.date,
     this.category = EventCategory.task,
+    this.region = 'General',
     this.completed = false,
     required this.createdAt,
   });
@@ -35,6 +36,11 @@ class CalendarEvent {
   /// Date-only value (time components ignored).
   final DateTime date;
   final String category;
+
+  /// Cultural region tag (see `Regions` in utilities/regions.dart).
+  /// 'General' for personal items not tied to a region; older saved
+  /// events without this field also load as 'General'.
+  final String region;
   final bool completed;
   final DateTime createdAt;
 
@@ -43,6 +49,7 @@ class CalendarEvent {
     String? description,
     DateTime? date,
     String? category,
+    String? region,
     bool? completed,
   }) {
     return CalendarEvent(
@@ -51,6 +58,7 @@ class CalendarEvent {
       description: description ?? this.description,
       date: date ?? this.date,
       category: category ?? this.category,
+      region: region ?? this.region,
       completed: completed ?? this.completed,
       createdAt: createdAt,
     );
@@ -62,6 +70,7 @@ class CalendarEvent {
     'description': description,
     'date': DateTime(date.year, date.month, date.day).toIso8601String(),
     'category': category,
+    'region': region,
     'completed': completed,
     'createdAt': createdAt.toIso8601String(),
   };
@@ -73,6 +82,7 @@ class CalendarEvent {
       description: json['description'] as String? ?? '',
       date: DateTime.parse(json['date'] as String),
       category: json['category'] as String? ?? EventCategory.task,
+      region: json['region'] as String? ?? 'General',
       completed: json['completed'] as bool? ?? false,
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??
@@ -88,12 +98,21 @@ class CalendarEvent {
       other.description == description &&
       other.date == date &&
       other.category == category &&
+      other.region == region &&
       other.completed == completed &&
       other.createdAt == createdAt;
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, description, date, category, completed, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    description,
+    date,
+    category,
+    region,
+    completed,
+    createdAt,
+  );
 
   @override
   String toString() =>

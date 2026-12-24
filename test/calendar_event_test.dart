@@ -2,6 +2,7 @@ import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/models/cultural_entry.dart';
 import 'package:caliva/services/cultural_guide_service.dart';
 import 'package:caliva/utilities/date_formatters.dart';
+import 'package:caliva/utilities/regions.dart';
 import 'package:caliva/utilities/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,6 +59,105 @@ void main() {
     test('days in month handles leap February', () {
       expect(DateFormatters.daysInMonth(2028, 2), 29);
       expect(DateFormatters.daysInMonth(2026, 2), 28);
+      // Century rule: 2000 leap, 2100 not leap.
+      expect(DateFormatters.daysInMonth(2000, 2), 29);
+      expect(DateFormatters.daysInMonth(2100, 2), 28);
+    });
+
+    test('addMonths rolls years and clamps days correctly', () {
+      expect(
+        DateFormatters.addMonths(DateTime(2026, 12, 15), 1),
+        DateTime(2027, 1, 15),
+      );
+      expect(
+        DateFormatters.addMonths(DateTime(2026, 1, 15), -1),
+        DateTime(2025, 12, 15),
+      );
+      // Jan 31 + 1 month clamps to Feb's last day (never spills to March).
+      expect(
+        DateFormatters.addMonths(DateTime(2026, 1, 31), 1),
+        DateTime(2026, 2, 28),
+      );
+      expect(
+        DateFormatters.addMonths(DateTime(2028, 1, 31), 1),
+        DateTime(2028, 2, 29),
+      );
+      expect(
+        DateFormatters.addMonths(DateTime(2026, 3, 31), -1),
+        DateTime(2026, 2, 28),
+      );
+      // Full-year shift lands on the same month/day.
+      expect(
+        DateFormatters.addMonths(DateTime(2026, 6, 15), 12),
+        DateTime(2027, 6, 15),
+      );
+    });
+
+    test('nextOccurrence clamps Feb 29 in non-leap years', () {
+      const entry = CulturalEntry(
+        id: 'leap',
+        name: 'Leap',
+        region: 'R',
+        description: 'D',
+        significance: 'S',
+        typicalMonth: 2,
+        typicalDay: 29,
+        observedBy: 'All',
+      );
+      expect(
+        entry.nextOccurrence(from: DateTime(2026, 1, 1)),
+        DateTime(2026, 2, 28),
+      );
+      expect(
+        entry.nextOccurrence(from: DateTime(2028, 1, 1)),
+        DateTime(2028, 2, 29),
+      );
+    });
+  });
+
+  group('Regions', () {
+    test('guide entries map to their cultural regions', () {
+      CulturalEntry byId(String id) =>
+          CulturalGuideService.entries.firstWhere((e) => e.id == id);
+      expect(Regions.regionForEntry(byId('pongal')), Regions.indiaSouthAsia);
+      expect(Regions.regionForEntry(byId('diwali')), Regions.indiaSouthAsia);
+      expect(
+        Regions.regionForEntry(byId('lunar-new-year')),
+        Regions.asiaPacific,
+      );
+      expect(Regions.regionForEntry(byId('eid-al-fitr')), Regions.worldwide);
+      expect(Regions.regionForEntry(byId('kwanzaa')), Regions.africaDiaspora);
+      expect(Regions.regionForEntry(byId('dia-de-muertos')), Regions.americas);
+    });
+
+    test('matches: All passes everything, a region passes only itself', () {
+      expect(Regions.matches(Regions.all, Regions.americas), isTrue);
+      expect(Regions.matches(Regions.all, Regions.general), isTrue);
+      expect(Regions.matches(Regions.americas, Regions.americas), isTrue);
+      expect(
+        Regions.matches(Regions.americas, Regions.indiaSouthAsia),
+        isFalse,
+      );
+      expect(Regions.matches(Regions.americas, Regions.general), isFalse);
+    });
+
+    test('event region round-trips and defaults for legacy JSON', () {
+      final event = CalendarEvent(
+        id: 'r1',
+        title: 'T',
+        description: '',
+        date: DateTime(2027, 1, 14),
+        region: Regions.indiaSouthAsia,
+        createdAt: DateTime(2026, 12, 24),
+      );
+      expect(
+        CalendarEvent.fromJson(event.toJson()).region,
+        Regions.indiaSouthAsia,
+      );
+
+      final legacy = Map<String, dynamic>.from(event.toJson())
+        ..remove('region');
+      expect(CalendarEvent.fromJson(legacy).region, 'General');
     });
   });
 

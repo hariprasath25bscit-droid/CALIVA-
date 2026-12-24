@@ -1,0 +1,86 @@
+import 'package:caliva/app.dart';
+import 'package:caliva/models/calendar_event.dart';
+import 'package:caliva/providers/calendar_provider.dart';
+import 'package:caliva/providers/theme_provider.dart';
+import 'package:caliva/repositories/calendar_repository_impl.dart';
+import 'package:caliva/services/storage_service.dart';
+import 'package:caliva/utilities/date_formatters.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+CalendarEvent _event(String id, DateTime date, {String region = 'General'}) =>
+    CalendarEvent(
+      id: id,
+      title: id,
+      description: '',
+      date: date,
+      region: region,
+      createdAt: DateTime(2026, 12, 1),
+    );
+
+void main() {
+  testWidgets('month navigation, today selection and regional filter', (
+    tester,
+  ) async {
+    // Tall surface so the month grid and selected-day details are all built.
+    tester.view.physicalSize = const Size(1000, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final storage = InMemoryStorage();
+    final calendar = CalendarProvider(CalendarRepositoryImpl(storage));
+    final theme = ThemeProvider(storage);
+    await calendar.load();
+    final today = DateFormatters.dateOnly(DateTime.now());
+    await calendar.addEvent(_event('Today plan item', today));
+    await calendar.addEvent(
+      _event('Americas today item', today, region: 'Americas'),
+    );
+    await calendar.addEvent(
+      _event('India today item', today, region: 'India & South Asia'),
+    );
+
+    await tester.pumpWidget(
+      CALIVAApp(calendarProvider: calendar, themeProvider: theme),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+
+    // Opens on the device's current month, today selected with its details.
+    final thisMonth = '${_monthName(today.month)} ${today.year}';
+    expect(find.text(thisMonth), findsOneWidget);
+    expect(find.text('Today plan item'), findsOneWidget);
+
+    // Next month (correctly rolled over), then back twice.
+    final next = DateTime(today.year, today.month + 1);
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    expect(find.text('${_monthName(next.month)} ${next.year}'), findsOneWidget);
+
+    final prev = DateTime(today.year, today.month - 1);
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(find.text('${_monthName(prev.month)} ${prev.year}'), findsOneWidget);
+
+    // Back to today: month and selection restored to the device date.
+    // (The header 'Today' button is the first 'Today' text in the tree.)
+    await tester.tap(find.text('Today').first);
+    await tester.pumpAndSettle();
+    expect(find.text(thisMonth), findsOneWidget);
+
+    // Regional filter narrows today's plan items.
+    final americasChip = find.widgetWithText(ChoiceChip, 'Americas');
+    await tester.ensureVisible(americasChip);
+    await tester.tap(americasChip);
+    await tester.pumpAndSettle();
+    expect(find.text('Americas today item'), findsOneWidget);
+    expect(find.text('India today item'), findsNothing);
+    expect(find.text('Today plan item'), findsNothing);
+  });
+}
+
+String _monthName(int month) => DateFormatters.monthName(month);
