@@ -4,6 +4,11 @@ CALIVA is a cultural calendar guide and planner: discover traditions
 (Pongal, Diwali, Eid, Vesak, Hanukkah, Kwanzaa, and more), create a cultural
 calendar plan with dated tasks and milestones, review upcoming activities,
 and track completion. All plan data is stored on-device (offline-first).
+## Problem Statement
+
+Learning about cultural calendars can be difficult when reliable details
+are not easy to find. CALIVA offers a dedicated guide to cultural
+calendars, helping users discover, understand, and preserve this heritage.
 
 **Android-only Flutter app** — there is intentionally no web/PWA target.
 
@@ -41,5 +46,5 @@ a state package later without touching screens.
 ## Package / version
 
 - Name: **CALIVA** (`android:label="CALIVA"`)
-- applicationId: `com.caliva.app`
+- applicationId: `com.caliva.caliva`
 - Version: `1.0.0+1` (see `pubspec.yaml`)
