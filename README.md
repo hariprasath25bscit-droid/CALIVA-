@@ -60,3 +60,9 @@ Release APK output: `build/app/outputs/flutter-apk/app-release.apk`## Developmen
 ```bash
 flutter test
 ```
+
+## Scope
+- Tamil-culture focused content and regions.
+- Android-only Flutter application.
+- English and Tamil UI support.
+
