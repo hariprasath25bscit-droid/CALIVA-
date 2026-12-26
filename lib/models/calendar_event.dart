@@ -26,6 +26,7 @@ class CalendarEvent {
     this.category = EventCategory.task,
     this.region = 'General',
     this.completed = false,
+    this.reminderAt,
     required this.createdAt,
   });
 
@@ -42,7 +43,13 @@ class CalendarEvent {
   /// events without this field also load as 'General'.
   final String region;
   final bool completed;
+
+  /// Optional local date/time for a reminder notification. Null means no
+  /// reminder. Persisted as ISO8601; older saved events load as null.
+  final DateTime? reminderAt;
   final DateTime createdAt;
+
+  bool get hasReminder => reminderAt != null;
 
   CalendarEvent copyWith({
     String? title,
@@ -51,6 +58,7 @@ class CalendarEvent {
     String? category,
     String? region,
     bool? completed,
+    Object? reminderAt = _unset,
   }) {
     return CalendarEvent(
       id: id,
@@ -60,9 +68,14 @@ class CalendarEvent {
       category: category ?? this.category,
       region: region ?? this.region,
       completed: completed ?? this.completed,
+      reminderAt: identical(reminderAt, _unset)
+          ? this.reminderAt
+          : reminderAt as DateTime?,
       createdAt: createdAt,
     );
   }
+
+  static const Object _unset = Object();
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -72,10 +85,12 @@ class CalendarEvent {
     'category': category,
     'region': region,
     'completed': completed,
+    'reminderAt': reminderAt?.toIso8601String(),
     'createdAt': createdAt.toIso8601String(),
   };
 
   factory CalendarEvent.fromJson(Map<String, dynamic> json) {
+    final reminderRaw = json['reminderAt'] as String?;
     return CalendarEvent(
       id: json['id'] as String,
       title: json['title'] as String? ?? '',
@@ -84,6 +99,7 @@ class CalendarEvent {
       category: json['category'] as String? ?? EventCategory.task,
       region: json['region'] as String? ?? 'General',
       completed: json['completed'] as bool? ?? false,
+      reminderAt: reminderRaw == null ? null : DateTime.tryParse(reminderRaw),
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??
           DateTime.now(),
@@ -100,6 +116,7 @@ class CalendarEvent {
       other.category == category &&
       other.region == region &&
       other.completed == completed &&
+      other.reminderAt == reminderAt &&
       other.createdAt == createdAt;
 
   @override
@@ -111,10 +128,11 @@ class CalendarEvent {
     category,
     region,
     completed,
+    reminderAt,
     createdAt,
   );
 
   @override
   String toString() =>
-      'CalendarEvent($id, $title, $date, $category, done=$completed)';
+      'CalendarEvent($id, $title, $date, $category, done=$completed, reminder=$reminderAt)';
 }

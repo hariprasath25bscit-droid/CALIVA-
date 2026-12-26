@@ -1,3 +1,4 @@
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +46,7 @@ class AppPrimaryButton extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : Icon(icon ?? Icons.arrow_forward),
-      label: Text(loading ? 'Please wait…' : label),
+      label: Text(loading ? context.l10n.pleaseWait : label),
     );
   }
 }

@@ -2,6 +2,7 @@ import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/providers/calendar_provider.dart';
 import 'package:caliva/screens/event_form_screen.dart';
 import 'package:caliva/theme/app_spacing.dart';
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/utilities/date_formatters.dart';
 import 'package:caliva/utilities/responsive.dart';
 import 'package:caliva/widgets/animated_list_item.dart';
@@ -39,11 +40,11 @@ class HomeScreen extends StatelessWidget {
     final now = DateTime.now();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CALIVA'),
+        title: Text(context.l10n.appTitle),
         actions: [
           IconButton(
             icon: const Icon(Icons.menu_book_outlined),
-            tooltip: 'Cultural guide',
+            tooltip: context.l10n.guideTooltip,
             onPressed: onOpenGuide,
           ),
         ],
@@ -63,7 +64,7 @@ class HomeScreen extends StatelessWidget {
                 const CulturalBand(height: 56),
                 const Gap(),
                 Text(
-                  DateFormatters.formatDate(now),
+                  DateFormatters.formatDate(now, context.localeCode),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.primary,
                     fontWeight: FontWeight.w600,
@@ -71,13 +72,12 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const Gap(height: AppSpacing.xs),
                 Text(
-                  'Your cultural calendar',
+                  context.l10n.yourCulturalCalendar,
                   style: theme.textTheme.headlineSmall,
                 ),
                 const Gap(height: AppSpacing.sm),
                 Text(
-                  'Discover traditions, plan dated tasks and milestones, '
-                  'and track what you have completed.',
+                  context.l10n.homeSubtitle,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -87,25 +87,25 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   children: [
                     _StatCard(
-                      label: 'Today',
+                      label: context.l10n.statToday,
                       value: '${provider.todays.length}',
                       icon: Icons.today_outlined,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     _StatCard(
-                      label: 'This week',
+                      label: context.l10n.statWeek,
                       value: '${provider.upcomingThisWeek}',
                       icon: Icons.date_range_outlined,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     _StatCard(
-                      label: 'Overdue',
+                      label: context.l10n.statOverdue,
                       value: '${provider.overdue.length}',
                       icon: Icons.warning_amber_outlined,
                     ),
                     const SizedBox(width: AppSpacing.sm),
                     _StatCard(
-                      label: 'Done',
+                      label: context.l10n.statDone,
                       value: '${provider.completedCount}',
                       icon: Icons.check_circle_outline,
                     ),
@@ -133,13 +133,13 @@ class HomeScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Cultural calendar guide',
+                                  context.l10n.guideTeaserTitle,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     color: theme.colorScheme.onPrimaryContainer,
                                   ),
                                 ),
                                 Text(
-                                  'Pongal, Diwali, Eid, Vesak and more — discover, understand, preserve.',
+                                  context.l10n.guideTeaserBody,
                                   style: theme.textTheme.bodySmall?.copyWith(
                                     color: theme.colorScheme.onPrimaryContainer,
                                   ),
@@ -159,7 +159,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const Gap(),
                 if (todays.isNotEmpty) ...[
-                  const SectionHeader(title: 'Today'),
+                  SectionHeader(title: context.l10n.todaySection),
                   const Gap(height: AppSpacing.sm),
                   for (var i = 0; i < todays.length; i++) ...[
                     AnimatedListItem(
@@ -175,21 +175,19 @@ class HomeScreen extends StatelessWidget {
                   const Gap(height: AppSpacing.sm),
                 ],
                 SectionHeader(
-                  title: 'Coming up',
+                  title: context.l10n.comingUp,
                   trailing: TextButton(
                     onPressed: onOpenPlan,
-                    child: const Text('View plan'),
+                    child: Text(context.l10n.viewPlan),
                   ),
                 ),
                 const Gap(height: AppSpacing.sm),
                 if (upcoming.isEmpty)
                   EmptyState(
                     icon: Icons.event_available_outlined,
-                    title: 'Nothing planned yet',
-                    message:
-                        'Add a dated task, milestone or festival to start '
-                        'building your cultural calendar plan.',
-                    actionLabel: 'Add plan item',
+                    title: context.l10n.nothingPlannedTitle,
+                    message: context.l10n.nothingPlannedMessage,
+                    actionLabel: context.l10n.addPlanItem,
                     onAction: () => _openForm(context),
                   )
                 else
@@ -211,9 +209,10 @@ class HomeScreen extends StatelessWidget {
         },
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'home-add-plan',
         onPressed: () => _openForm(context),
         icon: const Icon(Icons.add),
-        label: const Text('Add plan item'),
+        label: Text(context.l10n.addPlanItem),
       ),
     );
   }

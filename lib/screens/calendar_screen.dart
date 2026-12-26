@@ -1,6 +1,9 @@
 import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/models/cultural_entry.dart';
+import 'package:caliva/providers/bookmark_provider.dart';
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/providers/calendar_provider.dart';
+import 'package:caliva/repositories/cultural_repository.dart';
 import 'package:caliva/screens/event_form_screen.dart';
 import 'package:caliva/screens/guide_detail_screen.dart';
 import 'package:caliva/services/cultural_guide_service.dart';
@@ -23,9 +26,23 @@ import 'package:material_ui/material_ui.dart';
 ///   day plus any cultural observances on that date.
 /// - A regional filter narrows both plan items and observances.
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key, required this.provider});
+  const CalendarScreen({
+    super.key,
+    required this.provider,
+    required this.bookmarkProvider,
+    this.embedded = false,
+    this.culturalRepository,
+  });
+
+  /// Shared catalog for observances; falls back to the seed facade.
+  final CulturalRepository? culturalRepository;
+
+  /// When true (inside My Plan's calendar view) the screen's own AppBar
+  /// is omitted — the host screen provides the title/navigation.
+  final bool embedded;
 
   final CalendarProvider provider;
+  final BookmarkProvider bookmarkProvider;
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -107,7 +124,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   /// All cultural observances in the visible month (filtered by region).
   List<(CulturalEntry, DateTime)> _monthObservances() => [
-    for (final e in CulturalGuideService.entries)
+    for (final e
+        in (widget.culturalRepository?.all ?? CulturalGuideService.entries))
       if (Regions.matches(_regionFilter, Regions.regionForEntry(e)) &&
           _occurrenceInMonth(e, _visibleMonth) != null)
         (e, _occurrenceInMonth(e, _visibleMonth)!),
@@ -129,9 +147,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final today = DateFormatters.dateOnly(DateTime.now());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Calendar')),
+      appBar: widget.embedded
+          ? null
+          : AppBar(title: Text(context.l10n.calendarTitle)),
       body: ListenableBuilder(
-        listenable: widget.provider,
+        listenable: Listenable.merge([
+          widget.provider,
+          widget.bookmarkProvider,
+        ]),
         builder: (context, _) {
           final dayEvents = _filteredEventsOn(_selectedDay);
           final dayObservances = _observancesOn(_selectedDay);
@@ -146,22 +169,25 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   children: [
                     IconButton(
                       icon: const Icon(Icons.chevron_left),
-                      tooltip: 'Previous month',
+                      tooltip: context.l10n.previousMonth,
                       onPressed: () => _moveMonth(-1),
                     ),
                     Expanded(
                       child: Text(
-                        '${DateFormatters.monthName(_visibleMonth.month)} ${_visibleMonth.year}',
+                        '${DateFormatters.monthName(_visibleMonth.month, context.localeCode)} ${_visibleMonth.year}',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.titleLarge,
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.chevron_right),
-                      tooltip: 'Next month',
+                      tooltip: context.l10n.nextMonth,
                       onPressed: () => _moveMonth(1),
                     ),
-                    TextButton(onPressed: _goToday, child: const Text('Today')),
+                    TextButton(
+                      onPressed: _goToday,
+                      child: Text(context.l10n.todayButton),
+                    ),
                   ],
                 ),
                 const Gap(height: AppSpacing.sm),
@@ -173,7 +199,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     children: [
                       for (final r in Regions.filters) ...[
                         ChoiceChip(
-                          label: Text(r),
+                          label: Text(context.l10n.localizeRegion(r)),
                           selected: _regionFilter == r,
                           onSelected: (_) => setState(() => _regionFilter = r),
                         ),
@@ -187,14 +213,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 // --- Weekday header ---
                 Row(
                   children: [
-                    for (final d in const [
-                      'Mon',
-                      'Tue',
-                      'Wed',
-                      'Thu',
-                      'Fri',
-                      'Sat',
-                      'Sun',
+                    for (final d in [
+                      for (var i = 0; i < 7; i++)
+                        DateFormatters.weekdayShort(
+                          DateTime(2024, 1, 1).add(Duration(days: i)),
+                          context.localeCode,
+                        ),
                     ])
                       Expanded(
                         child: Text(
@@ -255,10 +279,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       final observanceCount = _observancesOn(date).length;
 
                       final semanticsLabel =
-                          '${DateFormatters.formatDate(date)}'
-                          '${isToday ? ', today' : ''}'
-                          '${planCount > 0 ? ', $planCount planned item${planCount == 1 ? '' : 's'}' : ''}'
-                          '${observanceCount > 0 ? ', $observanceCount cultural observance${observanceCount == 1 ? '' : 's'}' : ''}';
+                          '${DateFormatters.formatDate(date, context.localeCode)}'
+                          '${isToday ? context.l10n.todaySuffix : ''}'
+                          '${planCount > 0 ? ', ${context.l10n.plannedItems(planCount)}' : ''}'
+                          '${observanceCount > 0 ? ', ${context.l10n.observanceItems(observanceCount)}' : ''}';
 
                       return Semantics(
                         label: semanticsLabel,
@@ -339,12 +363,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   children: [
                     _Dot(color: scheme.secondary),
                     const SizedBox(width: AppSpacing.xs),
-                    Text('Your plan', style: theme.textTheme.labelSmall),
+                    Text(
+                      context.l10n.legendPlan,
+                      style: theme.textTheme.labelSmall,
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     _Dot(color: scheme.tertiary),
                     const SizedBox(width: AppSpacing.xs),
                     Text(
-                      'Cultural observance',
+                      context.l10n.legendObservance,
                       style: theme.textTheme.labelSmall,
                     ),
                   ],
@@ -353,17 +380,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
                 // --- Selected day details ---
                 SectionHeader(
-                  title: DateFormatters.formatDate(_selectedDay),
+                  title: DateFormatters.formatDate(
+                    _selectedDay,
+                    context.localeCode,
+                  ),
                   trailing: IconButton(
                     icon: const Icon(Icons.add_circle_outline),
-                    tooltip: 'Add item on this day',
+                    tooltip: context.l10n.addItemOnDay,
                     onPressed: () => _openForm(context),
                   ),
                 ),
                 const Gap(height: AppSpacing.sm),
                 if (isSameDayAsToday(_selectedDay))
                   Text(
-                    'Today',
+                    context.l10n.todaySection,
                     style: theme.textTheme.labelLarge?.copyWith(
                       color: scheme.primary,
                       fontWeight: FontWeight.w700,
@@ -372,10 +402,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 if (dayEvents.isEmpty && dayObservances.isEmpty)
                   EmptyState(
                     icon: Icons.event_busy_outlined,
-                    title: 'Nothing on this day',
-                    message:
-                        'Tap + to plan a task, milestone or festival here.',
-                    actionLabel: 'Add plan item',
+                    title: context.l10n.nothingOnDayTitle,
+                    message: context.l10n.nothingOnDayMessage,
+                    actionLabel: context.l10n.addPlanItem,
                     onAction: () => _openForm(context),
                   )
                 else ...[
@@ -392,7 +421,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ],
                   if (dayObservances.isNotEmpty) ...[
                     const Gap(height: AppSpacing.sm),
-                    const SectionHeader(title: 'Cultural observances'),
+                    SectionHeader(title: context.l10n.culturalObservances),
                     const Gap(height: AppSpacing.sm),
                     for (var i = 0; i < dayObservances.length; i++) ...[
                       AnimatedListItem(
@@ -400,11 +429,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: _ObservanceTile(
                           entry: dayObservances[i],
                           date: _selectedDay,
+                          bookmarked: widget.bookmarkProvider.isBookmarked(
+                            dayObservances[i].id,
+                          ),
+                          onBookmarkToggle: () => widget.bookmarkProvider
+                              .toggle(dayObservances[i].id),
                           onTap: () => Navigator.of(context).push(
                             MaterialPageRoute<void>(
                               builder: (_) => GuideDetailScreen(
                                 entry: dayObservances[i],
-                                provider: widget.provider,
+                                calendarProvider: widget.provider,
+                                bookmarkProvider: widget.bookmarkProvider,
                               ),
                             ),
                           ),
@@ -419,8 +454,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 if (monthObservances.isNotEmpty) ...[
                   const Gap(),
                   SectionHeader(
-                    title:
-                        'Cultural observances in ${DateFormatters.monthName(_visibleMonth.month)}',
+                    title: context.l10n.culturalObservancesInMonth(
+                      DateFormatters.monthName(
+                        _visibleMonth.month,
+                        context.localeCode,
+                      ),
+                    ),
                   ),
                   const Gap(height: AppSpacing.sm),
                   for (var i = 0; i < monthObservances.length; i++) ...[
@@ -429,11 +468,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       child: _ObservanceTile(
                         entry: monthObservances[i].$1,
                         date: monthObservances[i].$2,
+                        bookmarked: widget.bookmarkProvider.isBookmarked(
+                          monthObservances[i].$1.id,
+                        ),
+                        onBookmarkToggle: () => widget.bookmarkProvider.toggle(
+                          monthObservances[i].$1.id,
+                        ),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => GuideDetailScreen(
                               entry: monthObservances[i].$1,
-                              provider: widget.provider,
+                              calendarProvider: widget.provider,
+                              bookmarkProvider: widget.bookmarkProvider,
                             ),
                           ),
                         ),
@@ -476,11 +522,15 @@ class _ObservanceTile extends StatelessWidget {
     required this.entry,
     required this.date,
     required this.onTap,
+    required this.bookmarked,
+    required this.onBookmarkToggle,
   });
 
   final CulturalEntry entry;
   final DateTime date;
   final VoidCallback onTap;
+  final bool bookmarked;
+  final VoidCallback onBookmarkToggle;
 
   @override
   Widget build(BuildContext context) {
@@ -488,8 +538,8 @@ class _ObservanceTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Semantics(
       label:
-          '${entry.name}, ${DateFormatters.formatDate(date)}, '
-          '${Regions.regionForEntry(entry)}',
+          '${entry.name}, ${DateFormatters.formatDate(date, context.localeCode)}, '
+          '${context.l10n.localizeRegion(Regions.regionForEntry(entry))}',
       button: true,
       onTap: onTap,
       child: Card(
@@ -513,7 +563,7 @@ class _ObservanceTile extends StatelessWidget {
                     children: [
                       Text(entry.name, style: theme.textTheme.titleSmall),
                       Text(
-                        '${DateFormatters.formatDate(date)} · ${Regions.regionForEntry(entry)}',
+                        '${DateFormatters.formatDate(date, context.localeCode)} · ${context.l10n.localizeRegion(Regions.regionForEntry(entry))}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -531,7 +581,21 @@ class _ObservanceTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, size: 20),
+                Column(
+                  children: [
+                    IconButton(
+                      tooltip: bookmarked
+                          ? context.l10n.removeBookmarkEntry(entry.name)
+                          : context.l10n.bookmarkEntry(entry.name),
+                      icon: Icon(
+                        bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                        color: bookmarked ? scheme.primary : null,
+                      ),
+                      onPressed: onBookmarkToggle,
+                    ),
+                    const Icon(Icons.chevron_right, size: 20),
+                  ],
+                ),
               ],
             ),
           ),

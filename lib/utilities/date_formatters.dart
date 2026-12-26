@@ -1,6 +1,11 @@
 /// Date helpers used across screens. Pure Dart.
+///
+/// All human-readable formatting takes a [locale] language code ('en' or
+/// 'ta', default 'en') so dates, months, weekdays, relative labels and
+/// times follow the app's selected language. Math helpers
+/// ([daysInMonth], [addMonths]) are locale-independent.
 abstract final class DateFormatters {
-  static const List<String> _months = [
+  static const List<String> _monthsEn = [
     'January',
     'February',
     'March',
@@ -14,7 +19,7 @@ abstract final class DateFormatters {
     'November',
     'December',
   ];
-  static const List<String> _monthsShort = [
+  static const List<String> _monthsShortEn = [
     'Jan',
     'Feb',
     'Mar',
@@ -28,7 +33,7 @@ abstract final class DateFormatters {
     'Nov',
     'Dec',
   ];
-  static const List<String> _weekdays = [
+  static const List<String> _weekdaysEn = [
     'Mon',
     'Tue',
     'Wed',
@@ -37,18 +42,73 @@ abstract final class DateFormatters {
     'Sat',
     'Sun',
   ];
+  static const List<String> _monthsTa = [
+    'ஜனவரி',
+    'பிப்ரவரி',
+    'மார்ச்',
+    'ஏப்ரல்',
+    'மே',
+    'ஜூன்',
+    'ஜூலை',
+    'ஆகஸ்ட்',
+    'செப்டம்பர்',
+    'அக்டோபர்',
+    'நவம்பர்',
+    'டிசம்பர்',
+  ];
+  static const List<String> _monthsShortTa = [
+    'ஜன.',
+    'பிப்.',
+    'மார்.',
+    'ஏப்.',
+    'மே',
+    'ஜூன்',
+    'ஜூலை',
+    'ஆக.',
+    'செப்.',
+    'அக்.',
+    'நவ.',
+    'டிச.',
+  ];
+  static const List<String> _weekdaysTa = [
+    'திங்.',
+    'செவ்.',
+    'புத.',
+    'வியா.',
+    'வெள்.',
+    'சனி',
+    'ஞாயி.',
+  ];
 
-  static String monthName(int month) => _months[(month - 1) % 12];
-  static String monthShort(int month) => _monthsShort[(month - 1) % 12];
-  static String weekdayShort(DateTime date) => _weekdays[date.weekday - 1];
+  static bool _isTa(String locale) => locale == 'ta';
 
-  /// e.g. "Sat, 14 Jan 2027"
-  static String formatDate(DateTime date) =>
-      '${weekdayShort(date)}, ${date.day} ${monthShort(date.month)} ${date.year}';
+  static String monthName(int month, [String locale = 'en']) =>
+      (_isTa(locale) ? _monthsTa : _monthsEn)[(month - 1) % 12];
+
+  static String monthShort(int month, [String locale = 'en']) =>
+      (_isTa(locale) ? _monthsShortTa : _monthsShortEn)[(month - 1) % 12];
+
+  static String weekdayShort(DateTime date, [String locale = 'en']) =>
+      (_isTa(locale) ? _weekdaysTa : _weekdaysEn)[date.weekday - 1];
+
+  /// e.g. EN "Sat, 14 Jan 2027" / TA "சனி, 14 ஜன. 2027"
+  static String formatDate(DateTime date, [String locale = 'en']) =>
+      '${weekdayShort(date, locale)}, ${date.day} ${monthShort(date.month, locale)} ${date.year}';
 
   /// e.g. "14 Jan"
-  static String formatShort(DateTime date) =>
-      '${date.day} ${monthShort(date.month)}';
+  static String formatShort(DateTime date, [String locale = 'en']) =>
+      '${date.day} ${monthShort(date.month, locale)}';
+
+  /// 12-hour time following the locale: EN "9:00 AM", TA "9:00 மு.ப."
+  static String formatTime(DateTime date, [String locale = 'en']) {
+    var hour = date.hour % 12;
+    if (hour == 0) hour = 12;
+    final minute = date.minute.toString().padLeft(2, '0');
+    final suffix = _isTa(locale)
+        ? (date.hour < 12 ? 'மு.ப.' : 'பி.ப.')
+        : (date.hour < 12 ? 'AM' : 'PM');
+    return '$hour:$minute $suffix';
+  }
 
   static DateTime dateOnly(DateTime date) =>
       DateTime(date.year, date.month, date.day);
@@ -56,10 +116,22 @@ abstract final class DateFormatters {
   static bool isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
-  /// "Today" / "Tomorrow" / "Yesterday" / "In 5 days" / "3 days overdue".
-  static String relativeLabel(DateTime date, {DateTime? today}) {
+  /// "Today" / "Tomorrow" / "Yesterday" / "In 5 days" / "3 days overdue"
+  /// (EN), localized equivalents for TA.
+  static String relativeLabel(
+    DateTime date, {
+    DateTime? today,
+    String locale = 'en',
+  }) {
     final now = dateOnly(today ?? DateTime.now());
     final diff = dateOnly(date).difference(now).inDays;
+    if (_isTa(locale)) {
+      if (diff == 0) return 'இன்று';
+      if (diff == 1) return 'நாளை';
+      if (diff == -1) return 'நேற்று';
+      if (diff > 1) return '$diff நாட்களில்';
+      return '${-diff} நாட்கள் தாமதம்';
+    }
     if (diff == 0) return 'Today';
     if (diff == 1) return 'Tomorrow';
     if (diff == -1) return 'Yesterday';

@@ -1,3 +1,4 @@
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,7 +37,7 @@ class _SkeletonCardListState extends State<SkeletonCardList>
     final scheme = Theme.of(context).colorScheme;
     final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return Semantics(
-      label: 'Loading your cultural calendar plan',
+      label: context.l10n.loadingPlanSemantics,
       child: ExcludeSemantics(
         child: AnimatedBuilder(
           animation: _controller,

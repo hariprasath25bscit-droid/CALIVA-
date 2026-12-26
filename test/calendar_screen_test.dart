@@ -1,7 +1,10 @@
 import 'package:caliva/app.dart';
 import 'package:caliva/models/calendar_event.dart';
+import 'package:caliva/providers/bookmark_provider.dart';
 import 'package:caliva/providers/calendar_provider.dart';
+import 'package:caliva/providers/locale_provider.dart';
 import 'package:caliva/providers/theme_provider.dart';
+import 'package:caliva/repositories/bookmark_repository.dart';
 import 'package:caliva/repositories/calendar_repository_impl.dart';
 import 'package:caliva/services/storage_service.dart';
 import 'package:caliva/utilities/date_formatters.dart';
@@ -30,6 +33,10 @@ void main() {
     final storage = InMemoryStorage();
     final calendar = CalendarProvider(CalendarRepositoryImpl(storage));
     final theme = ThemeProvider(storage);
+    final bookmarks = BookmarkProvider(BookmarkRepositoryImpl(storage));
+    final locales = LocaleProvider(storage);
+    await bookmarks.load();
+    await locales.load();
     await calendar.load();
     final today = DateFormatters.dateOnly(DateTime.now());
     await calendar.addEvent(_event('Today plan item', today));
@@ -41,7 +48,12 @@ void main() {
     );
 
     await tester.pumpWidget(
-      CALIVAApp(calendarProvider: calendar, themeProvider: theme),
+      CALIVAApp(
+        calendarProvider: calendar,
+        themeProvider: theme,
+        bookmarkProvider: bookmarks,
+        localeProvider: locales,
+      ),
     );
     await tester.pumpAndSettle();
 

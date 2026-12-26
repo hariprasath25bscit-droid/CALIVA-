@@ -1,3 +1,4 @@
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/theme/app_spacing.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,8 +10,8 @@ Future<bool> showAppConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
-  String confirmLabel = 'Confirm',
-  String cancelLabel = 'Cancel',
+  String? confirmLabel,
+  String? cancelLabel,
   bool destructive = false,
 }) async {
   final result = await showDialog<bool>(
@@ -25,7 +26,7 @@ Future<bool> showAppConfirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: Text(cancelLabel),
+          child: Text(cancelLabel ?? ctx.l10n.cancel),
         ),
         FilledButton(
           onPressed: () => Navigator.pop(ctx, true),
@@ -35,7 +36,7 @@ Future<bool> showAppConfirmDialog(
                   foregroundColor: Theme.of(ctx).colorScheme.onError,
                 )
               : null,
-          child: Text(confirmLabel),
+          child: Text(confirmLabel ?? ctx.l10n.confirm),
         ),
       ],
     ),

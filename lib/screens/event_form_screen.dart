@@ -1,5 +1,7 @@
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/providers/calendar_provider.dart';
+import 'package:caliva/services/notification_service.dart';
 import 'package:caliva/theme/app_spacing.dart';
 import 'package:caliva/utilities/date_formatters.dart';
 import 'package:caliva/utilities/validators.dart';
@@ -38,6 +40,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
   late DateTime _date;
   late String _category;
   late String _region;
+  bool _reminderEnabled = false;
+  late TimeOfDay _reminderTime;
   bool _saving = false;
 
   bool get _isEdit => widget.event != null;
@@ -45,13 +49,19 @@ class _EventFormScreenState extends State<EventFormScreen> {
   @override
   void initState() {
     super.initState();
-    _title = TextEditingController(text: widget.event?.title ?? '');
-    _description = TextEditingController(text: widget.event?.description ?? '');
+    final existing = widget.event;
+    _title = TextEditingController(text: existing?.title ?? '');
+    _description = TextEditingController(text: existing?.description ?? '');
     _date = DateFormatters.dateOnly(
-      widget.event?.date ?? widget.initialDate ?? DateTime.now(),
+      existing?.date ?? widget.initialDate ?? DateTime.now(),
     );
-    _category = widget.event?.category ?? EventCategory.task;
-    _region = widget.event?.region ?? Regions.general;
+    _category = existing?.category ?? EventCategory.task;
+    _region = existing?.region ?? Regions.general;
+    final rem = existing?.reminderAt;
+    _reminderEnabled = rem != null;
+    _reminderTime = rem != null
+        ? TimeOfDay(hour: rem.hour, minute: rem.minute)
+        : const TimeOfDay(hour: 9, minute: 0);
   }
 
   @override
@@ -71,6 +81,25 @@ class _EventFormScreenState extends State<EventFormScreen> {
     if (picked != null) setState(() => _date = DateFormatters.dateOnly(picked));
   }
 
+  Future<void> _pickReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _reminderTime,
+    );
+    if (picked != null) setState(() => _reminderTime = picked);
+  }
+
+  DateTime? get _reminderAt {
+    if (!_reminderEnabled) return null;
+    return DateTime(
+      _date.year,
+      _date.month,
+      _date.day,
+      _reminderTime.hour,
+      _reminderTime.minute,
+    );
+  }
+
   Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
@@ -85,6 +114,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       category: _category,
       region: _region,
       completed: widget.event?.completed ?? false,
+      reminderAt: _reminderAt,
       createdAt: widget.event?.createdAt ?? now,
     );
     if (_isEdit) {
@@ -96,7 +126,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
     // Clear success state, then leave the form.
     await showSuccessDialog(
       context,
-      _isEdit ? 'Changes saved to your plan' : 'Added to your plan',
+      _isEdit
+          ? context.l10n.changesSavedDialog
+          : context.l10n.addedToPlanDialog,
     );
     if (!mounted) return;
     Navigator.pop(context);
@@ -105,9 +137,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
   Future<void> _delete() async {
     final confirm = await showAppConfirmDialog(
       context,
-      title: 'Delete this item?',
-      message: '“${widget.event!.title}” will be removed from your plan.',
-      confirmLabel: 'Delete',
+      title: context.l10n.deleteConfirmTitle,
+      message: context.l10n.deleteConfirmMessage(widget.event!.title),
+      confirmLabel: context.l10n.deleteItem,
       destructive: true,
     );
     if (!confirm || !mounted) return;
@@ -120,13 +152,15 @@ class _EventFormScreenState extends State<EventFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit plan item' : 'New plan item'),
+        title: Text(
+          _isEdit ? context.l10n.formEditItem : context.l10n.formNewItem,
+        ),
         actions: [
           if (_isEdit)
             IconButton(
               onPressed: _delete,
               icon: const Icon(Icons.delete_outline),
-              tooltip: 'Delete',
+              tooltip: context.l10n.deleteItem,
             ),
         ],
       ),
@@ -138,23 +172,30 @@ class _EventFormScreenState extends State<EventFormScreen> {
             children: [
               TextFormField(
                 controller: _title,
-                validator: Validators.requiredTitle,
+                validator: (v) => Validators.requiredTitle(
+                  v,
+                  requiredMessage: context.l10n.titleRequired,
+                  tooLongMessage: context.l10n.titleTooLong,
+                ),
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Title *',
-                  hintText: 'e.g. Prepare pongal dish',
-                  prefixIcon: Icon(Icons.title_outlined),
+                decoration: InputDecoration(
+                  labelText: context.l10n.titleLabel,
+                  hintText: context.l10n.titleHint,
+                  prefixIcon: const Icon(Icons.title_outlined),
                 ),
               ),
               const Gap(),
               TextFormField(
                 controller: _description,
-                validator: Validators.optionalDescription,
+                validator: (v) => Validators.optionalDescription(
+                  v,
+                  tooLongMessage: context.l10n.descTooLong,
+                ),
                 maxLines: 3,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
-                  hintText: 'What to buy, who to invite, where...',
-                  prefixIcon: Icon(Icons.notes_outlined),
+                decoration: InputDecoration(
+                  labelText: context.l10n.notesLabel,
+                  hintText: context.l10n.notesHint,
+                  prefixIcon: const Icon(Icons.notes_outlined),
                   alignLabelWithHint: true,
                 ),
               ),
@@ -162,13 +203,23 @@ class _EventFormScreenState extends State<EventFormScreen> {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.calendar_month_outlined),
-                title: Text(DateFormatters.formatDate(_date)),
-                subtitle: Text(DateFormatters.relativeLabel(_date)),
+                title: Text(
+                  DateFormatters.formatDate(_date, context.localeCode),
+                ),
+                subtitle: Text(
+                  DateFormatters.relativeLabel(
+                    _date,
+                    locale: context.localeCode,
+                  ),
+                ),
                 trailing: const Icon(Icons.edit_calendar_outlined),
                 onTap: _pickDate,
               ),
               const Gap(),
-              Text('Category', style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                context.l10n.categoryLabel,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const Gap(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -176,14 +227,17 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 children: [
                   for (final c in EventCategory.all)
                     ChoiceChip(
-                      label: Text(c),
+                      label: Text(context.l10n.localizeCategory(c)),
                       selected: _category == c,
                       onSelected: (_) => setState(() => _category = c),
                     ),
                 ],
               ),
               const Gap(height: AppSpacing.md),
-              Text('Region', style: Theme.of(context).textTheme.titleSmall),
+              Text(
+                context.l10n.regionLabel,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
               const Gap(height: AppSpacing.sm),
               Wrap(
                 spacing: AppSpacing.sm,
@@ -191,15 +245,67 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 children: [
                   for (final r in Regions.assignable)
                     ChoiceChip(
-                      label: Text(r),
+                      label: Text(context.l10n.localizeRegion(r)),
                       selected: _region == r,
                       onSelected: (_) => setState(() => _region = r),
                     ),
                 ],
               ),
+              const Gap(height: AppSpacing.md),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _reminderEnabled,
+                onChanged: (v) async {
+                  if (v) {
+                    await NotificationService().requestPermission();
+                  }
+                  if (!mounted) return;
+                  setState(() => _reminderEnabled = v);
+                },
+                title: Text(context.l10n.reminderLabel),
+                subtitle: Text(
+                  _reminderEnabled
+                      ? context.l10n.reminderOn
+                      : context.l10n.reminderOff,
+                ),
+              ),
+              if (_reminderEnabled) ...[
+                const Gap(height: AppSpacing.xs),
+                InkWell(
+                  onTap: _pickReminderTime,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: context.l10n.reminderWhen,
+                      prefixIcon: const Icon(
+                        Icons.notifications_active_outlined,
+                      ),
+                    ),
+                    child: Text(
+                      MaterialLocalizations.of(context).formatTimeOfDay(
+                        _reminderTime,
+                        alwaysUse24HourFormat: false,
+                      ),
+                    ),
+                  ),
+                ),
+                if (_reminderAt != null &&
+                    _reminderAt!.isBefore(DateTime.now()))
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    child: Text(
+                      context.l10n.reminderPast,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ),
+              ],
               const Gap(height: AppSpacing.xl),
               AppPrimaryButton(
-                label: _isEdit ? 'Save changes' : 'Add to my plan',
+                label: _isEdit
+                    ? context.l10n.saveChanges
+                    : context.l10n.addToMyPlan,
                 icon: Icons.save_outlined,
                 loading: _saving,
                 onPressed: _save,

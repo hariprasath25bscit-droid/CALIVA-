@@ -59,4 +59,49 @@ void main() {
     provider.setCategoryFilter('All');
     expect(provider.filteredEvents.length, 2);
   });
+
+  test('edit, completion and deletion persist across restart', () async {
+    final storage = InMemoryStorage();
+    final provider = CalendarProvider(CalendarRepositoryImpl(storage));
+    await provider.load();
+
+    final created = _event(
+      'x',
+      DateTime.now(),
+    ).copyWith(title: 'Original title', description: 'Original notes');
+    await provider.addEvent(created);
+
+    // Edit title/description/date, then complete it.
+    final edited = created.copyWith(
+      title: 'Updated title',
+      description: 'Updated notes',
+      date: DateTime.now().add(const Duration(days: 3)),
+      category: EventCategory.milestone,
+    );
+    await provider.updateEvent(edited);
+    await provider.toggleCompleted(edited);
+
+    // Pending filter excludes the completed item; Completed includes it.
+    provider.setCategoryFilter('Pending');
+    expect(provider.filteredEvents, isEmpty);
+    expect(provider.pendingCount, 0);
+    expect(provider.completedCount, 1);
+    provider.setCategoryFilter('Completed');
+    expect(provider.filteredEvents.single.title, 'Updated title');
+
+    // Restart: a fresh provider over the same storage sees the edit.
+    final restarted = CalendarProvider(CalendarRepositoryImpl(storage));
+    await restarted.load();
+    final restored = restarted.events.single;
+    expect(restored.title, 'Updated title');
+    expect(restored.description, 'Updated notes');
+    expect(restored.category, EventCategory.milestone);
+    expect(restored.completed, isTrue);
+
+    // Delete persists too.
+    await restarted.deleteEvent(restored.id);
+    final restartedAgain = CalendarProvider(CalendarRepositoryImpl(storage));
+    await restartedAgain.load();
+    expect(restartedAgain.events, isEmpty);
+  });
 }

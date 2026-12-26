@@ -1,4 +1,5 @@
 import 'package:caliva/models/calendar_event.dart';
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/theme/app_colors.dart';
 import 'package:caliva/theme/app_spacing.dart';
 import 'package:caliva/utilities/date_formatters.dart';
@@ -43,8 +44,8 @@ class EventCard extends StatelessWidget {
 
     final semanticsLabel =
         '${event.title}, '
-        '${DateFormatters.formatDate(event.date)}, ${event.category}, '
-        '${event.completed ? 'completed' : DateFormatters.relativeLabel(event.date)}';
+        '${DateFormatters.formatDate(event.date, context.localeCode)}, ${context.l10n.localizeCategory(event.category)}, '
+        '${event.completed ? context.l10n.doneLabel : DateFormatters.relativeLabel(event.date, locale: context.localeCode)}';
 
     return Semantics(
       label: semanticsLabel,
@@ -88,8 +89,10 @@ class EventCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          DateFormatters.monthShort(event.date.month)
-                              .toUpperCase(),
+                          DateFormatters.monthShort(
+                            event.date.month,
+                            context.localeCode,
+                          ).toUpperCase(),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: accent,
                             fontWeight: FontWeight.w700,
@@ -126,14 +129,14 @@ class EventCard extends StatelessWidget {
                           CategoryChip(category: event.category),
                           if (event.region != 'General')
                             Text(
-                              event.region,
+                              context.l10n.localizeRegion(event.region),
                               style: theme.textTheme.labelMedium?.copyWith(
                                 color: scheme.onSurfaceVariant,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
                           Text(
-                            '${DateFormatters.weekdayShort(event.date)} · ${DateFormatters.relativeLabel(event.date)}',
+                            '${DateFormatters.weekdayShort(event.date, context.localeCode)} · ${DateFormatters.relativeLabel(event.date, locale: context.localeCode)}',
                             style: theme.textTheme.labelMedium?.copyWith(
                               color: isOverdue
                                   ? AppColors.overdue
@@ -154,7 +157,7 @@ class EventCard extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 2),
                                 Text(
-                                  'Done',
+                                  context.l10n.doneLabel,
                                   style: theme.textTheme.labelMedium?.copyWith(
                                     color: AppColors.completed,
                                     fontWeight: FontWeight.w700,
@@ -170,8 +173,8 @@ class EventCard extends StatelessWidget {
                 // Completion toggle: labelled, >=48dp target via padding.
                 Semantics(
                   label: event.completed
-                      ? 'Mark ${event.title} as not done'
-                      : 'Mark ${event.title} as done',
+                      ? context.l10n.markNotDone(event.title)
+                      : context.l10n.markDone(event.title),
                   child: Checkbox(
                     value: event.completed,
                     onChanged: (_) => onToggleCompleted(event),

@@ -41,6 +41,7 @@ abstract final class Regions {
   /// Coarse region for a built-in guide entry, by its stable id.
   /// Kept explicit (not text-parsed) so categorisation stays predictable.
   static String regionForEntry(CulturalEntry entry) {
+    if (entry.regionCategory != null) return entry.regionCategory!;
     return switch (entry.id) {
       'pongal' || 'holi' || 'onam' || 'diwali' => indiaSouthAsia,
       'lunar-new-year' || 'vesak' => asiaPacific,

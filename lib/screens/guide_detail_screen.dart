@@ -1,5 +1,8 @@
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/models/cultural_entry.dart';
+import 'package:caliva/models/cultural_source.dart';
+import 'package:caliva/providers/bookmark_provider.dart';
 import 'package:caliva/providers/calendar_provider.dart';
 import 'package:caliva/theme/app_spacing.dart';
 import 'package:caliva/utilities/date_formatters.dart';
@@ -10,21 +13,26 @@ import 'package:caliva/widgets/app_dialogs.dart';
 import 'package:caliva/widgets/cultural_band.dart';
 import 'package:caliva/widgets/section_header.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-/// Detail page for one cultural calendar entry, with "Add to my plan".
+/// Detail page for one cultural repository entry.
+/// Shows verified facts with their sources; sections whose information has
+/// not been verified yet are explicitly labelled as unavailable.
 class GuideDetailScreen extends StatelessWidget {
   const GuideDetailScreen({
     super.key,
     required this.entry,
-    required this.provider,
+    required this.calendarProvider,
+    required this.bookmarkProvider,
   });
 
   final CulturalEntry entry;
-  final CalendarProvider provider;
+  final CalendarProvider calendarProvider;
+  final BookmarkProvider bookmarkProvider;
 
   Future<void> _addToPlan(BuildContext context) async {
     final date = entry.nextOccurrence();
-    await provider.addEvent(
+    await calendarProvider.addEvent(
       CalendarEvent(
         id: 'guide-${entry.id}-${date.year}',
         title: entry.name,
@@ -38,18 +46,87 @@ class GuideDetailScreen extends StatelessWidget {
     if (!context.mounted) return;
     showAppSnackBar(
       context,
-      'Added “${entry.name}” to My Plan for ${DateFormatters.formatShort(date)} ${date.year}',
+      context.l10n.addedNamedToPlan(
+        entry.name,
+        '${DateFormatters.formatShort(date, context.localeCode)} ${date.year}',
+      ),
       isSuccess: true,
     );
     Navigator.of(context).pop();
   }
 
+  Future<void> _toggleBookmark() async {
+    // The provider notifies listeners immediately, so every bookmark icon
+    // and the Saved tab update in the same frame; it then persists to storage.
+    await bookmarkProvider.toggle(entry.id);
+  }
+
+  Future<void> _openSource(BuildContext context, CulturalSource source) async {
+    final uri = Uri.tryParse(source.url);
+    var opened = false;
+    if (uri != null) {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    }
+    if (!context.mounted) return;
+    if (!opened) {
+      showAppSnackBar(context, context.l10n.couldNotOpenSource);
+    }
+  }
+
+  Widget _unavailableCard(BuildContext context, String what) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+      child: Padding(
+        padding: AppSpacing.card,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.info_outline, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Text(
+                what,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final next = entry.nextOccurrence();
+    final month = entry.typicalMonth;
+
     return Scaffold(
-      appBar: AppBar(title: Text(entry.name)),
+      appBar: AppBar(
+        title: Text(entry.name),
+        actions: [
+          ListenableBuilder(
+            listenable: bookmarkProvider,
+            builder: (context, _) {
+              final bookmarked = bookmarkProvider.isBookmarked(entry.id);
+              return IconButton(
+                tooltip: bookmarked
+                    ? context.l10n.removeBookmarkEntry(entry.name)
+                    : context.l10n.bookmarkEntry(entry.name),
+                icon: Icon(
+                  bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                  color: bookmarked ? scheme.primary : null,
+                ),
+                onPressed: _toggleBookmark,
+              );
+            },
+          ),
+        ],
+      ),
       body: ResponsiveCenter(
         child: ListView(
           padding: AppSpacing.page,
@@ -59,42 +136,110 @@ class GuideDetailScreen extends StatelessWidget {
             Text(entry.name, style: theme.textTheme.headlineSmall),
             const Gap(height: AppSpacing.xs),
             Text(
-              '${entry.region} · Observed by ${entry.observedBy}',
+              '${entry.region} · ${context.l10n.observedByPrefix} ${entry.observedBy}',
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
               ),
             ),
             const Gap(height: AppSpacing.sm),
-            Chip(
-              avatar: const Icon(Icons.calendar_month_outlined, size: 16),
-              label: Text(
-                'Usually in ${DateFormatters.monthName(entry.typicalMonth)}'
-                '${entry.typicalDay != null ? ' (around day ${entry.typicalDay})' : ''}'
-                ' · next ${DateFormatters.formatDate(next)}',
-              ),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                Chip(
+                  avatar: const Icon(Icons.category_outlined, size: 16),
+                  label: Text(
+                    context.l10n.localizeCulturalCategory(entry.category),
+                  ),
+                ),
+                Chip(
+                  avatar: const Icon(Icons.public_outlined, size: 16),
+                  label: Text(
+                    context.l10n.localizeRegion(Regions.regionForEntry(entry)),
+                  ),
+                ),
+                Chip(
+                  avatar: const Icon(Icons.calendar_month_outlined, size: 16),
+                  label: Text(
+                    month == null
+                        ? context.l10n.yearRoundNoFixedDate
+                        : '${context.l10n.typicallyInMonth(DateFormatters.monthName(month, context.localeCode))}'
+                              '${entry.typicalDay != null ? ' ${context.l10n.aroundDay(entry.typicalDay!)}' : ''}'
+                              ' · ${context.l10n.nextDateLabel(DateFormatters.formatDate(next, context.localeCode))}',
+                  ),
+                ),
+              ],
             ),
             const Gap(),
-            const SectionHeader(title: 'How it is celebrated'),
+            SectionHeader(title: context.l10n.howCelebrated),
             const Gap(height: AppSpacing.sm),
             Text(entry.description, style: theme.textTheme.bodyLarge),
             const Gap(),
-            const SectionHeader(title: 'Why it matters'),
+            SectionHeader(title: context.l10n.whyItMatters),
             const Gap(height: AppSpacing.sm),
             Text(entry.significance, style: theme.textTheme.bodyLarge),
             const Gap(),
+            SectionHeader(title: context.l10n.historicalBackgroundLabel),
+            const Gap(height: AppSpacing.sm),
+            if (entry.hasHistoricalBackground)
+              Text(
+                entry.historicalBackground!,
+                style: theme.textTheme.bodyLarge,
+              )
+            else
+              _unavailableCard(
+                context,
+                context.l10n.historicalUnavailable(entry.name),
+              ),
+            const Gap(),
+            SectionHeader(title: context.l10n.sourcesLabel),
+            const Gap(height: AppSpacing.sm),
+            if (entry.sources.isEmpty)
+              _unavailableCard(
+                context,
+                context.l10n.sourceUnavailable(entry.name),
+              )
+            else
+              for (final source in entry.sources) ...[
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.menu_book_outlined),
+                    title: Text(source.title),
+                    subtitle: Text('${source.publisher}\n${source.url}'),
+                    trailing: const Icon(Icons.open_in_new, size: 18),
+                    onTap: () => _openSource(context, source),
+                  ),
+                ),
+                const Gap(height: AppSpacing.sm),
+              ],
+            const Gap(),
             Text(
-              'Note: lunar and lunisolar festivals shift by a few weeks each year. '
-              'CALIVA stores the usual Gregorian date — adjust it in My Plan if needed.',
+              context.l10n.lunarNote,
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: scheme.onSurfaceVariant,
               ),
             ),
             const Gap(height: AppSpacing.xl),
+            ListenableBuilder(
+              listenable: bookmarkProvider,
+              builder: (context, _) {
+                final bookmarked = bookmarkProvider.isBookmarked(entry.id);
+                return AppSecondaryButton(
+                  label: bookmarked
+                      ? context.l10n.bookmarkedTapRemove
+                      : context.l10n.bookmarkThisInfo,
+                  icon: bookmarked ? Icons.bookmark : Icons.bookmark_border,
+                  onPressed: _toggleBookmark,
+                );
+              },
+            ),
+            const Gap(height: AppSpacing.sm),
             AppPrimaryButton(
-              label: 'Add ${entry.name} to my plan',
+              label: context.l10n.addNamedToPlan(entry.name),
               icon: Icons.add_task_outlined,
               onPressed: () => _addToPlan(context),
             ),
+            const Gap(height: AppSpacing.xl),
           ],
         ),
       ),

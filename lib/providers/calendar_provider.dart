@@ -1,5 +1,6 @@
 import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/repositories/calendar_repository.dart';
+import 'package:caliva/services/notification_service.dart';
 import 'package:caliva/utilities/date_formatters.dart';
 import 'package:flutter/foundation.dart';
 
@@ -7,9 +8,15 @@ import 'package:flutter/foundation.dart';
 /// A plain [ChangeNotifier] (no third-party state package) so the app stays
 /// dependency-light; screens listen via [ListenableBuilder].
 class CalendarProvider extends ChangeNotifier {
-  CalendarProvider(this._repository);
+  CalendarProvider(this._repository, {this.notifications});
 
   final CalendarRepository _repository;
+  final NotificationService? notifications;
+
+  /// Localized strings used when scheduling reminder notifications.
+  /// Set by the app when locale changes so reminders use the active language.
+  String reminderTitlePrefix = 'Reminder';
+  String reminderBodyFallback = 'You have a planned cultural activity.';
 
   List<CalendarEvent> _events = [];
   bool _isLoading = true;
@@ -25,6 +32,41 @@ class CalendarProvider extends ChangeNotifier {
     _events = await _repository.getAll();
     _isLoading = false;
     notifyListeners();
+    await _syncReminders();
+  }
+
+  Future<void> _syncReminders() async {
+    final n = notifications;
+    if (n == null) return;
+    await n.rescheduleAll(
+      _events,
+      titleFor: (e) => '$reminderTitlePrefix: ${e.title}',
+      bodyFor: (e) =>
+          e.description.trim().isEmpty ? reminderBodyFallback : e.description,
+    );
+  }
+
+  Future<void> _syncReminderFor(CalendarEvent event) async {
+    final n = notifications;
+    if (n == null) return;
+    await n.scheduleForEvent(
+      event,
+      title: '$reminderTitlePrefix: ${event.title}',
+      body: event.description.trim().isEmpty
+          ? reminderBodyFallback
+          : event.description,
+    );
+  }
+
+  /// Call when the app language changes so future/active reminders use the
+  /// selected locale.
+  Future<void> updateReminderLanguage({
+    required String titlePrefix,
+    required String bodyFallback,
+  }) async {
+    reminderTitlePrefix = titlePrefix;
+    reminderBodyFallback = bodyFallback;
+    await _syncReminders();
   }
 
   void setCategoryFilter(String filter) {
@@ -38,6 +80,9 @@ class CalendarProvider extends ChangeNotifier {
     if (_categoryFilter == 'All') return events;
     if (_categoryFilter == 'Completed') {
       return _events.where((e) => e.completed).toList();
+    }
+    if (_categoryFilter == 'Pending') {
+      return _events.where((e) => !e.completed).toList();
     }
     if (_categoryFilter == 'Upcoming') {
       final today = DateFormatters.dateOnly(DateTime.now());
@@ -84,6 +129,9 @@ class CalendarProvider extends ChangeNotifier {
 
   int get completedCount => _events.where((e) => e.completed).length;
 
+  /// Tasks/milestones not yet completed (including overdue ones).
+  int get pendingCount => _events.where((e) => !e.completed).length;
+
   int get upcomingThisWeek {
     final today = DateFormatters.dateOnly(DateTime.now());
     final nextWeek = today.add(const Duration(days: 7));
@@ -97,12 +145,14 @@ class CalendarProvider extends ChangeNotifier {
     await _repository.add(event);
     _events = await _repository.getAll();
     notifyListeners();
+    await _syncReminderFor(event);
   }
 
   Future<void> updateEvent(CalendarEvent event) async {
     await _repository.update(event);
     _events = await _repository.getAll();
     notifyListeners();
+    await _syncReminderFor(event);
   }
 
   Future<CalendarEvent> toggleCompleted(CalendarEvent event) async {
@@ -112,6 +162,7 @@ class CalendarProvider extends ChangeNotifier {
   }
 
   Future<void> deleteEvent(String id) async {
+    await notifications?.cancelForEvent(id);
     await _repository.delete(id);
     _events = await _repository.getAll();
     notifyListeners();
@@ -119,6 +170,7 @@ class CalendarProvider extends ChangeNotifier {
 
   Future<void> clearCompleted() async {
     for (final e in _events.where((e) => e.completed).toList()) {
+      await notifications?.cancelForEvent(e.id);
       await _repository.delete(e.id);
     }
     _events = await _repository.getAll();

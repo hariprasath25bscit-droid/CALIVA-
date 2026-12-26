@@ -1,3 +1,4 @@
+import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +22,10 @@ class CategoryChip extends StatelessWidget {
     return Chip(
       visualDensity: VisualDensity.compact,
       avatar: Icon(iconForCategory(category), size: 14, color: color),
-      label: Text(category, style: TextStyle(color: color, fontSize: 11)),
+      label: Text(
+        context.l10n.localizeCategory(category),
+        style: TextStyle(color: color, fontSize: 11),
+      ),
       backgroundColor: color.withValues(alpha: 0.12),
       side: BorderSide.none,
       padding: EdgeInsets.zero,
