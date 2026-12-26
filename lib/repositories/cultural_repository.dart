@@ -49,7 +49,9 @@ class CulturalRepository {
     final raw = await _storage?.read(storageKey);
     if (raw == null || raw.isEmpty) return;
     final parsed = _parseCatalog(raw);
-    if (parsed == null || parsed.isEmpty) return;
+    // Corrupt payloads fall back to the seed catalog, but a valid persisted
+    // empty list means the user removed every entry — respect that.
+    if (parsed == null) return;
     final prev = _catalog.onChanged;
     _catalog.onChanged = null;
     _catalog.replaceAll(parsed);

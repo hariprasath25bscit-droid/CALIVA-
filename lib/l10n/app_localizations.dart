@@ -1463,6 +1463,12 @@ abstract class AppLocalizations {
   /// **'Day must be between 1 and 31'**
   String get issueDayRange;
 
+  /// No description provided for @issueDayWithoutMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a usual month to set a day, or leave the day empty for year-round practices'**
+  String get issueDayWithoutMonth;
+
   /// No description provided for @issueSourceRequired.
   ///
   /// In en, this message translates to:
@@ -1690,6 +1696,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tamil cultural observances'**
   String get culturalEvents;
+
+  /// No description provided for @sourceCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 source} other{{count} sources}}'**
+  String sourceCount(int count);
+
+  /// No description provided for @alreadyInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'This observance is already in your plan.'**
+  String get alreadyInPlan;
 }
 
 class _AppLocalizationsDelegate

@@ -67,8 +67,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
       _direction = delta.sign;
       // addMonths normalises year rollover (Dec+1 -> Jan next year) and
       // clamps the day to the target month's real length.
-      _visibleMonth = DateFormatters.addMonths(_visibleMonth, delta);
-      _visibleMonth = DateTime(_visibleMonth.year, _visibleMonth.month);
+      final moved = DateFormatters.addMonths(_visibleMonth, delta);
+      _visibleMonth = DateTime(moved.year, moved.month);
+      // Keep the selected day inside the visible month (clamped to its
+      // length) instead of showing stale details from the previous month.
+      final day = _selectedDay.day.clamp(
+        1,
+        DateFormatters.daysInMonth(_visibleMonth.year, _visibleMonth.month),
+      );
+      _selectedDay = DateTime(_visibleMonth.year, _visibleMonth.month, day);
     });
   }
 
@@ -112,9 +119,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
         : null;
   }
 
+  /// Single source of truth for observances: the shared, user-managed
+  /// catalog when available, otherwise the seed catalog.
+  List<CulturalEntry> get _entries =>
+      widget.culturalRepository?.all ?? CulturalGuideService.entries;
+
   /// Cultural observances falling on [day] under the regional filter.
-  List<CulturalEntry> _observancesOn(DateTime day) => CulturalGuideService
-      .entries
+  List<CulturalEntry> _observancesOn(DateTime day) => _entries
       .where((e) => Regions.matches(_regionFilter, Regions.regionForEntry(e)))
       .where((e) {
         final occ = _occurrenceInMonth(e, day);
@@ -124,8 +135,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   /// All cultural observances in the visible month (filtered by region).
   List<(CulturalEntry, DateTime)> _monthObservances() => [
-    for (final e
-        in (widget.culturalRepository?.all ?? CulturalGuideService.entries))
+    for (final e in _entries)
       if (Regions.matches(_regionFilter, Regions.regionForEntry(e)) &&
           _occurrenceInMonth(e, _visibleMonth) != null)
         (e, _occurrenceInMonth(e, _visibleMonth)!),

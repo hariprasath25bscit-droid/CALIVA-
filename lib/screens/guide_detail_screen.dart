@@ -32,9 +32,17 @@ class GuideDetailScreen extends StatelessWidget {
 
   Future<void> _addToPlan(BuildContext context) async {
     final date = entry.nextOccurrence();
+    final eventId = 'guide-${entry.id}-${date.year}';
+    // Guard against adding the same observance twice: duplicate ids would
+    // create two cards that later update/delete together.
+    if (calendarProvider.events.any((e) => e.id == eventId)) {
+      if (!context.mounted) return;
+      showAppSnackBar(context, context.l10n.alreadyInPlan);
+      return;
+    }
     await calendarProvider.addEvent(
       CalendarEvent(
-        id: 'guide-${entry.id}-${date.year}',
+        id: eventId,
         title: context.l10n.localizeEntryName(entry.id, entry.name),
         description: context.l10n.localizeEntryDescription(
           entry.id,

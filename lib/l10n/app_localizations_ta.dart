@@ -821,6 +821,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get issueDayRange => 'நாள் 1 முதல் 31 வரை இருக்க வேண்டும்';
 
   @override
+  String get issueDayWithoutMonth =>
+      'நாளைக் குறிப்பிட வழக்கமான மாதத்தைத் தேர்ந்தெடுக்கவும், அல்லது ஆண்டு முழுவதும் நடக்கும் நடைமுறைகளுக்கு நாளை காலியாக விடவும்';
+
+  @override
   String get issueSourceRequired => 'குறைந்தது ஒரு ஆதாரக் குறிப்பு தேவை';
 
   @override
@@ -950,4 +954,17 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get culturalEvents => 'தமிழ் பண்பாட்டு கொண்டாட்டங்கள்';
+
+  @override
+  String sourceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ஆதாரங்கள்',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alreadyInPlan => 'இந்த நிகழ்வு ஏற்கனவே உங்கள் திட்டத்தில் உள்ளது.';
 }

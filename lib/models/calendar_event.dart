@@ -91,11 +91,14 @@ class CalendarEvent {
 
   factory CalendarEvent.fromJson(Map<String, dynamic> json) {
     final reminderRaw = json['reminderAt'] as String?;
+    final parsedDate = DateTime.parse(json['date'] as String);
     return CalendarEvent(
       id: json['id'] as String,
       title: json['title'] as String? ?? '',
       description: json['description'] as String? ?? '',
-      date: DateTime.parse(json['date'] as String),
+      // Normalise to a date-only local value so legacy records that carried a
+      // time component still land on the right calendar day and sort evenly.
+      date: DateTime(parsedDate.year, parsedDate.month, parsedDate.day),
       category: json['category'] as String? ?? EventCategory.task,
       region: json['region'] as String? ?? 'General',
       completed: json['completed'] as bool? ?? false,

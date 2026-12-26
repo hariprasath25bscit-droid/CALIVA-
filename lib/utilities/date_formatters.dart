@@ -124,7 +124,14 @@ abstract final class DateFormatters {
     String locale = 'en',
   }) {
     final now = dateOnly(today ?? DateTime.now());
-    final diff = dateOnly(date).difference(now).inDays;
+    final target = dateOnly(date);
+    // Compare calendar dates in UTC so daylight-saving 23/25-hour days do not
+    // turn "tomorrow" into "today" or "2 days" into "1 day".
+    final diff = DateTime.utc(
+      target.year,
+      target.month,
+      target.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
     if (_isTa(locale)) {
       if (diff == 0) return 'இன்று';
       if (diff == 1) return 'நாளை';

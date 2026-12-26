@@ -81,6 +81,24 @@ void main() {
       expect(restored.sources, kolam.sources);
       expect(restored.historicalBackground, kolam.historicalBackground);
     });
+
+    test(
+      'removing every entry persists an empty catalog across restart',
+      () async {
+        final storage = InMemoryStorage();
+        final repo = CulturalRepository(null, null, storage);
+        await repo.load();
+        expect(repo.all, isNotEmpty);
+        for (final entry in [...repo.all]) {
+          repo.catalog.remove(entry.id);
+        }
+        expect(repo.all, isEmpty);
+
+        final restarted = CulturalRepository(null, null, storage);
+        await restarted.load();
+        expect(restarted.all, isEmpty);
+      },
+    );
   });
 
   group('Bookmarks', () {

@@ -1,7 +1,6 @@
 import 'package:caliva/l10n/l10n_labels.dart';
 import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/providers/calendar_provider.dart';
-import 'package:caliva/services/notification_service.dart';
 import 'package:caliva/theme/app_spacing.dart';
 import 'package:caliva/utilities/date_formatters.dart';
 import 'package:caliva/utilities/validators.dart';
@@ -118,12 +117,18 @@ class _EventFormScreenState extends State<EventFormScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     final now = DateTime.now();
+    final existingId = widget.event?.id ?? '';
     final event = CalendarEvent(
       id:
           widget.event?.id ??
           'ev-${now.millisecondsSinceEpoch}-${now.microsecondsSinceEpoch % 100000}',
-      title: _title.text.trim(),
-      description: _description.text.trim(),
+      // Built-in sample items are stored in neutral English and localized at
+      // display time; map an untouched Tamil built-in back before saving.
+      title: context.l10n.normalizePlanTitle(existingId, _title.text.trim()),
+      description: context.l10n.normalizePlanDescription(
+        existingId,
+        _description.text.trim(),
+      ),
       date: _date,
       category: _category,
       region: _region,
@@ -273,7 +278,19 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 value: _reminderEnabled,
                 onChanged: (v) async {
                   if (v) {
-                    await NotificationService().requestPermission();
+                    // Ask through the app's shared notification service; if
+                    // permission is denied keep the switch off instead of
+                    // silently saving a reminder that can never fire.
+                    final allowed = await widget.provider
+                        .requestReminderPermission();
+                    if (!context.mounted) return;
+                    if (!allowed) {
+                      showAppSnackBar(
+                        context,
+                        context.l10n.reminderNeedsPermission,
+                      );
+                      return;
+                    }
                   }
                   if (!mounted) return;
                   setState(() => _reminderEnabled = v);

@@ -812,6 +812,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get issueDayRange => 'Day must be between 1 and 31';
 
   @override
+  String get issueDayWithoutMonth =>
+      'Enter a usual month to set a day, or leave the day empty for year-round practices';
+
+  @override
   String get issueSourceRequired => 'At least one source reference is required';
 
   @override
@@ -939,4 +943,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get culturalEvents => 'Tamil cultural observances';
+
+  @override
+  String sourceCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sources',
+      one: '1 source',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get alreadyInPlan => 'This observance is already in your plan.';
 }

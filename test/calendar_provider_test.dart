@@ -1,4 +1,8 @@
+import 'dart:convert';
+
 import 'package:caliva/models/calendar_event.dart';
+import 'package:caliva/repositories/calendar_repository_impl.dart'
+    show CalendarRepositoryImpl;
 import 'package:caliva/providers/calendar_provider.dart';
 import 'package:caliva/repositories/calendar_repository_impl.dart';
 import 'package:caliva/services/storage_service.dart';
@@ -103,5 +107,55 @@ void main() {
     final restartedAgain = CalendarProvider(CalendarRepositoryImpl(storage));
     await restartedAgain.load();
     expect(restartedAgain.events, isEmpty);
+  });
+
+  test(
+    'upcomingThisWeek counts a seven-day window without counting overdue',
+    () async {
+      final provider = CalendarProvider(
+        CalendarRepositoryImpl(InMemoryStorage()),
+      );
+      await provider.load();
+      final now = DateTime.now();
+      final today = DateTime(now.year, now.month, now.day);
+      await provider.addEvent(_event('today', today));
+      await provider.addEvent(
+        _event('day6', today.add(const Duration(days: 6))),
+      );
+      await provider.addEvent(
+        _event('day7', today.add(const Duration(days: 7))),
+      );
+      await provider.addEvent(_event('done', today, completed: true));
+      await provider.addEvent(
+        _event('yesterday', today.subtract(const Duration(days: 1))),
+      );
+      expect(provider.upcomingThisWeek, 2);
+    },
+  );
+
+  test('one malformed stored event does not discard valid events', () async {
+    final storage = InMemoryStorage();
+    final valid = _event('valid', DateTime(2026, 12, 26)).toJson();
+    await storage.write(
+      CalendarRepositoryImpl.storageKey,
+      jsonEncode([
+        {'id': 'broken'},
+        valid,
+      ]),
+    );
+    final provider = CalendarProvider(CalendarRepositoryImpl(storage));
+    await provider.load();
+    expect(provider.events.map((e) => e.id), ['valid']);
+  });
+
+  test('legacy event date with a time component normalises to date-only', () {
+    final event = CalendarEvent.fromJson({
+      'id': 'legacy',
+      'title': 'Legacy event',
+      'description': '',
+      'date': '2026-12-26T18:45:00.000',
+      'createdAt': '2026-12-01T10:00:00.000',
+    });
+    expect(event.date, DateTime(2026, 12, 26));
   });
 }

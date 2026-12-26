@@ -42,7 +42,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
   String _category = 'All';
   String _regionFilter = Regions.all;
 
-  CulturalRepository get _repo => widget.repository ?? CulturalRepository();
+  late final CulturalRepository _repo =
+      widget.repository ?? CulturalRepository();
 
   void _openDetail(BuildContext context, CulturalEntry entry) {
     Navigator.of(context).push(
@@ -88,8 +89,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 ? byScore
                 : a.nextOccurrence().compareTo(b.nextOccurrence());
           });
+      final anchorName = context.l10n.localizeEntryName(anchor.id, anchor.name);
       for (final e in related.take(5)) {
-        add(e, context.l10n.becauseSaved(anchor.name));
+        add(e, context.l10n.becauseSaved(anchorName));
       }
     }
 
@@ -139,6 +141,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final bookmarked = widget.bookmarkProvider.isBookmarked(entry.id);
+    final name = context.l10n.localizeEntryName(entry.id, entry.name);
     return Card(
       color: scheme.surfaceContainerHighest.withValues(alpha: 0.6),
       child: InkWell(
@@ -166,8 +169,8 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   ),
                   IconButton(
                     tooltip: bookmarked
-                        ? context.l10n.removeBookmarkEntry(entry.name)
-                        : context.l10n.bookmarkEntry(entry.name),
+                        ? context.l10n.removeBookmarkEntry(name)
+                        : context.l10n.bookmarkEntry(name),
                     visualDensity: VisualDensity.compact,
                     icon: Icon(
                       bookmarked ? Icons.bookmark : Icons.bookmark_border,
@@ -178,14 +181,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                 ],
               ),
               Text(
-                entry.name,
+                name,
                 style: theme.textTheme.titleSmall,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
               const Gap(height: AppSpacing.xs),
               Text(
-                '${context.l10n.localizeRegion(Regions.regionForEntry(entry))} · ${entry.region}',
+                '${context.l10n.localizeRegion(Regions.regionForEntry(entry))} · ${context.l10n.localizeEntryRegion(entry.id, entry.region)}',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
@@ -219,12 +222,40 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     );
   }
 
-  Widget _build(BuildContext context, ThemeData theme) {
-    final results = _repo.query(
+  /// Catalog results for the active filters. Search matches the stored
+  /// (English) fields plus the localized Tamil display text, so Tamil users
+  /// can search with Tamil festival names and descriptions.
+  List<CulturalEntry> _results(BuildContext context) {
+    final base = _repo.query(
       search: _query,
       category: _category,
       region: _regionFilter,
     );
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return base;
+    final found = base.map((e) => e.id).toSet();
+    final l10n = context.l10n;
+    final extra = _repo.query(category: _category, region: _regionFilter).where(
+      (e) {
+        if (found.contains(e.id)) return false;
+        final haystack = [
+          l10n.localizeEntryName(e.id, e.name),
+          l10n.localizeEntryDescription(e.id, e.description),
+          l10n.localizeEntrySignificance(e.id, e.significance),
+          l10n.localizeEntryObservedBy(e.id, e.observedBy),
+          l10n.localizeEntryRegion(e.id, e.region),
+          l10n.localizeEntryHistorical(e.id, e.historicalBackground) ?? '',
+          l10n.localizeCulturalCategory(e.category),
+          l10n.localizeRegion(Regions.regionForEntry(e)),
+        ].join(' ').toLowerCase();
+        return haystack.contains(q);
+      },
+    ).toList();
+    return [...base, ...extra];
+  }
+
+  Widget _build(BuildContext context, ThemeData theme) {
+    final results = _results(context);
     // Recommendations show only on the unfiltered home of Discover;
     // any active search/filter switches to pure results.
     final isFiltering =

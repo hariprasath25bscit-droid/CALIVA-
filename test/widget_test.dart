@@ -258,6 +258,14 @@ void main() {
       findsOneWidget,
     );
 
+    // Tamil search matches localized Tamil content, not only stored English.
+    await tester.tap(find.text('கண்டறி').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'பொங்கல்');
+    await tester.pumpAndSettle();
+    expect(find.text('பொங்கல்'), findsWidgets);
+    expect(find.text('கோலம்'), findsNothing);
+
     // Switching back to English updates the complete interface.
     await locales.setLocale(const Locale('en'));
     await tester.pumpAndSettle();

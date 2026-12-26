@@ -1,7 +1,42 @@
 import 'package:caliva/content/cultural_content_validator.dart';
 import 'package:caliva/l10n/app_localizations.dart';
+import 'package:caliva/models/cultural_entry.dart';
+import 'package:caliva/repositories/cultural_repository.dart';
 import 'package:caliva/utilities/regions.dart';
 import 'package:flutter/widgets.dart';
+
+/// Neutral (stored) English text of the built-in first-launch sample plan
+/// items. Storage keeps these values; Tamil text is applied at display time.
+const Map<String, String> _seedPlanTitlesEn = {
+  'seed-visit': 'Visit the cultural heritage exhibition',
+  'seed-pongal-prep': 'Prepare traditional pongal dish',
+  'seed-language': 'Learn 10 greetings in Tamil',
+};
+const Map<String, String> _seedPlanTitlesTa = {
+  'seed-visit': 'கலாச்சார பாரம்பரிய கண்காட்சியைப் பார்வையிடுங்கள்',
+  'seed-pongal-prep': 'பாரம்பரிய பொங்கல் உணவைத் தயாரிக்கவும்',
+  'seed-language': '10 தமிழ் வாழ்த்துகளைக் கற்றுக்கொள்ளுங்கள்',
+};
+const Map<String, String> _seedPlanDescriptionsEn = {
+  'seed-visit': 'Explore the textiles and crafts gallery with family.',
+  'seed-pongal-prep':
+      'Buy jaggery, rice and sugarcane for the harvest festival.',
+  'seed-language': 'Milestone: practise with a friend for 15 minutes.',
+};
+const Map<String, String> _seedPlanDescriptionsTa = {
+  'seed-visit': 'குடும்பத்துடன் ஜவுளி மற்றும் கைவினைப் பொருட்கள் காட்சியகத்தை ஆராயுங்கள்.',
+  'seed-pongal-prep':
+      'அறுவடைத் திருவிழாவிற்கு வெல்லம், அரிசி மற்றும் கரும்பு வாங்கவும்.',
+  'seed-language': 'மைல்கல்: நண்பருடன் 15 நிமிடங்கள் பயிற்சி செய்யவும்.',
+};
+
+/// Returns the built-in seed entry for [id], or null for user-created entries.
+CulturalEntry? _seedEntry(String id) {
+  for (final e in CulturalRepository.seedEntries) {
+    if (e.id == id) return e;
+  }
+  return null;
+}
 
 /// Convenience accessors used across screens: `context.l10n` for strings and
 /// `context.localeCode` for passing the language to date formatting.
@@ -49,6 +84,7 @@ extension AppLocalizationsLabels on AppLocalizations {
     'regionCategory' => issueRegionCategory,
     'monthRange' => issueMonthRange,
     'dayRange' => issueDayRange,
+    'dayWithoutMonth' => issueDayWithoutMonth,
     'sourceRequired' => issueSourceRequired,
     'sourceUrl' => issueSourceUrl(issue.param ?? ''),
     'historicalSource' => issueHistoricalSource,
@@ -63,8 +99,14 @@ extension AppLocalizationsLabels on AppLocalizations {
     _ => issue.displayMessage,
   };
 
+  // Built-in Tamil content is applied only while the stored field still holds
+  // the original seed value. If the user edits a built-in entry in Manage
+  // Cultural Content, their edited text is shown in BOTH languages instead of
+  // silently reverting to the built-in translation.
   String localizeEntryName(String id, String fallback) {
     if (localeName != 'ta') return fallback;
+    final seed = _seedEntry(id);
+    if (seed == null || seed.name != fallback) return fallback;
     return switch (id) {
       'pongal' => 'பொங்கல்',
       'kolam' => 'கோலம்',
@@ -78,6 +120,8 @@ extension AppLocalizationsLabels on AppLocalizations {
 
   String localizeEntryRegion(String id, String fallback) {
     if (localeName != 'ta') return fallback;
+    final seed = _seedEntry(id);
+    if (seed == null || seed.region != fallback) return fallback;
     return switch (id) {
       'pongal' ||
       'kolam' ||
@@ -91,6 +135,8 @@ extension AppLocalizationsLabels on AppLocalizations {
 
   String localizeEntryDescription(String id, String fallback) {
     if (localeName != 'ta') return fallback;
+    final seed = _seedEntry(id);
+    if (seed == null || seed.description != fallback) return fallback;
     return switch (id) {
       'pongal' => 'அரிசிக்கும் கால்நடைகளுக்கும் சூரியனுக்கு நன்றி செலுத்தும் நான்கு நாள் அறுவடைத் திருவிழா. வீடுகளில் பொங்கல் பானை பொங்கி வழியும் வரை பொங்கல் சமைத்து, கால்நடைகளை அலங்கரித்து, வாசலில் கரும்பு கட்டுவர்.',
       'kolam' => 'வீடுகள் மற்றும் கோயில்களின் வாசலில் விடியற்காலையில் வரையப்படும் வடிவியல் கோலங்கள்; பாரம்பரியமாக அரிசி மாவால் புள்ளி வலையில் வரையப்படும். தென்னிந்தியாவின் பிற மாநிலங்களிலும் பிரபலமானது.',
@@ -104,6 +150,8 @@ extension AppLocalizationsLabels on AppLocalizations {
 
   String localizeEntrySignificance(String id, String fallback) {
     if (localeName != 'ta') return fallback;
+    final seed = _seedEntry(id);
+    if (seed == null || seed.significance != fallback) return fallback;
     return switch (id) {
       'pongal' => 'தமிழ் மாதமான தை தொடக்கத்தைக் குறித்து, அறுவடைக்குப் பிறகான செழிப்பை கொண்டாடுகிறது.',
       'kolam' => 'தமிழ் பண்பாட்டு அடையாளத்தின் சின்னமாகவும், செழிப்பைத் தரும் நல்ல தினசரி சடங்காகவும் கருதப்படுகிறது; அரிசி மாவு எறும்புகள் போன்ற சிறு உயிரினங்களுக்கும் உணவாகிறது.',
@@ -117,6 +165,8 @@ extension AppLocalizationsLabels on AppLocalizations {
 
   String localizeEntryObservedBy(String id, String fallback) {
     if (localeName != 'ta') return fallback;
+    final seed = _seedEntry(id);
+    if (seed == null || seed.observedBy != fallback) return fallback;
     return switch (id) {
       'pongal' => 'உலகெங்கும் உள்ள தமிழ் இந்து சமூகங்கள்',
       'kolam' => 'தமிழ்நாடு மற்றும் புலம்பெயர் தமிழ் சமூகங்கள்',
@@ -131,6 +181,8 @@ extension AppLocalizationsLabels on AppLocalizations {
 
   String? localizeEntryHistorical(String id, String? fallback) {
     if (localeName != 'ta') return fallback;
+    final seed = _seedEntry(id);
+    if (seed == null || seed.historicalBackground != fallback) return fallback;
     return switch (id) {
       'kolam' => 'காலையும் மாலையும் தளம் சுத்தம் செய்து, நீர் தெளித்து, அரிசி மாவால் வெள்ளை கோலம் வரையும் பாரம்பரிய சடங்கு, ஆண்டாளின் 9-ஆம் நூற்றாண்டு நாச்சியார் திருமொழியில் குறிப்பிடப்பட்டுள்ளது (The Hindu).',
       _ => fallback,
@@ -141,23 +193,29 @@ extension AppLocalizationsLabels on AppLocalizations {
   /// text; in Tamil they are displayed keyed by their stable seed id.
   String localizePlanTitle(String id, String fallback) {
     if (localeName != 'ta') return fallback;
-    return switch (id) {
-      'seed-visit' => 'கலாச்சார பாரம்பரிய கண்காட்சியைப் பார்வையிடுங்கள்',
-      'seed-pongal-prep' => 'பாரம்பரிய பொங்கல் உணவைத் தயாரிக்கவும்',
-      'seed-language' => '10 தமிழ் வாழ்த்துகளைக் கற்றுக்கொள்ளுங்கள்',
-      _ => fallback,
-    };
+    if (_seedPlanTitlesEn[id] != fallback) return fallback;
+    return _seedPlanTitlesTa[id] ?? fallback;
   }
 
   String localizePlanDescription(String id, String fallback) {
     if (localeName != 'ta') return fallback;
-    return switch (id) {
-      'seed-visit' => 'குடும்பத்துடன் ஜவுளி மற்றும் கைவினைப் பொருட்கள் காட்சியகத்தை ஆராயுங்கள்.',
-      'seed-pongal-prep' =>
-        'அறுவடைத் திருவிழாவிற்கு வெல்லம், அரிசி மற்றும் கரும்பு வாங்கவும்.',
-      'seed-language' => 'மைல்கல்: நண்பருடன் 15 நிமிடங்கள் பயிற்சி செய்யவும்.',
-      _ => fallback,
-    };
+    if (_seedPlanDescriptionsEn[id] != fallback) return fallback;
+    return _seedPlanDescriptionsTa[id] ?? fallback;
+  }
+
+  /// Maps the built-in Tamil title of a sample plan item back to its neutral
+  /// stored English text before saving, so language switching never leaves an
+  /// English UI showing Tamil text (or vice versa). Edited text is kept as-is.
+  String normalizePlanTitle(String id, String value) {
+    if (_seedPlanTitlesTa[id] == value) return _seedPlanTitlesEn[id] ?? value;
+    return value;
+  }
+
+  String normalizePlanDescription(String id, String value) {
+    if (_seedPlanDescriptionsTa[id] == value) {
+      return _seedPlanDescriptionsEn[id] ?? value;
+    }
+    return value;
   }
 
   String localizeFilter(String filter) => switch (filter) {

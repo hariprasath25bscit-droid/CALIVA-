@@ -16,12 +16,18 @@ abstract final class Regions {
   /// Regions a user can tag their own plan items with (form picker).
   static const List<String> assignable = [general, tamilNadu, tamilDiaspora];
 
+  /// Regions a cultural catalog entry may belong to.
+  static const List<String> culturalRegions = [tamilNadu, tamilDiaspora];
+
   /// Coarse region for a built-in guide entry, by its stable id.
   static String regionForEntry(CulturalEntry entry) {
     if (entry.regionCategory != null) return entry.regionCategory!;
     return switch (entry.id) {
       'pongal' ||
       'kolam' ||
+      'mattu-pongal' ||
+      'kaanum-pongal' ||
+      'puthandu' ||
       'tamil-new-year' ||
       'thaipusam' ||
       'jallikattu' ||

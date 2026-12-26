@@ -201,6 +201,9 @@ class _CulturalEntryFormScreenState extends State<CulturalEntryFormScreen> {
               TextFormField(
                 controller: _id,
                 validator: _required,
+                // The id is the stable key for bookmarks and calendar items;
+                // editing it in edit mode could never match the existing entry.
+                readOnly: _isEdit,
                 onChanged: (_) => _idEditedByUser = true,
                 decoration: InputDecoration(
                   labelText: context.l10n.entryIdLabel,
@@ -316,6 +319,25 @@ class _CulturalEntryFormScreenState extends State<CulturalEntryFormScreen> {
                     child: TextFormField(
                       controller: _day,
                       keyboardType: TextInputType.number,
+                      validator: (v) {
+                        final text = v?.trim() ?? '';
+                        if (text.isEmpty) return null;
+                        final value = int.tryParse(text);
+                        if (value == null || value < 1) {
+                          return context.l10n.issueDayRange;
+                        }
+                        final month = _month;
+                        if (month == null) {
+                          // A day cannot be placed on a year-round entry.
+                          return context.l10n.issueDayWithoutMonth;
+                        }
+                        // Real month length (leap year so 29 Feb is valid).
+                        final lastDay = DateTime(2024, month + 1, 0).day;
+                        if (value > lastDay) {
+                          return context.l10n.issueDayRange;
+                        }
+                        return null;
+                      },
                       decoration: InputDecoration(
                         labelText: context.l10n.dayOptionalLabel,
                         hintText: '1–31',
@@ -403,10 +425,9 @@ class _CulturalEntryFormScreenState extends State<CulturalEntryFormScreen> {
                 label: Text(context.l10n.addAnotherSource),
               ),
               const Gap(),
-              if (CulturalContentValidator.validateEntry(
-                    widget.entry ?? _buildEntry(),
-                  ).isNotEmpty &&
-                  _isEdit)
+              if (_isEdit &&
+                  CulturalContentValidator.validateEntry(_buildEntry())
+                      .isNotEmpty)
                 Text(context.l10n.fixingIssuesNote),
               AppPrimaryButton(
                 label: _isEdit

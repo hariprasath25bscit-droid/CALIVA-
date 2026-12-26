@@ -27,9 +27,11 @@ class BookmarksScreen extends StatelessWidget {
   final VoidCallback onOpenDiscover;
   final CulturalRepository? repository;
 
+  static final CulturalRepository _fallback = CulturalRepository();
+
   @override
   Widget build(BuildContext context) {
-    final repo = repository ?? CulturalRepository();
+    final repo = repository ?? _fallback;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.savedTitle)),
       body: ListenableBuilder(

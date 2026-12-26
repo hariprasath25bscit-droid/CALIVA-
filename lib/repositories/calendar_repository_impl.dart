@@ -23,11 +23,17 @@ class CalendarRepositoryImpl implements CalendarRepository {
     }
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
-      _cache =
-          decoded
-              .map((e) => CalendarEvent.fromJson(e as Map<String, dynamic>))
-              .toList()
-            ..sort((a, b) => a.date.compareTo(b.date));
+      final events = <CalendarEvent>[];
+      // Parse per entry so one corrupt/legacy record does not discard every
+      // other saved plan item.
+      for (final item in decoded) {
+        try {
+          events.add(CalendarEvent.fromJson(item as Map<String, dynamic>));
+        } catch (_) {
+          // Skip malformed entry.
+        }
+      }
+      _cache = events..sort((a, b) => a.date.compareTo(b.date));
     } catch (_) {
       // Corrupt/legacy payload: start clean rather than crash the app.
       _cache = [];

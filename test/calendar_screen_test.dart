@@ -1,5 +1,8 @@
 import 'package:caliva/app.dart';
 import 'package:caliva/models/calendar_event.dart';
+import 'package:caliva/models/cultural_entry.dart';
+import 'package:caliva/repositories/cultural_repository.dart';
+import 'package:caliva/utilities/regions.dart';
 import 'package:caliva/providers/bookmark_provider.dart';
 import 'package:caliva/providers/calendar_provider.dart';
 import 'package:caliva/providers/locale_provider.dart';
@@ -70,6 +73,15 @@ void main() {
     await tester.tap(find.byTooltip('Next month'));
     await tester.pumpAndSettle();
     expect(find.text('${_monthName(next.month)} ${next.year}'), findsOneWidget);
+    // Selection moves into the new month (clamped) instead of showing the
+    // previous month's selected day details under the new month.
+    final selectedNext = DateTime(
+      next.year,
+      next.month,
+      today.day.clamp(1, DateFormatters.daysInMonth(next.year, next.month)),
+    );
+    expect(find.text(DateFormatters.formatDate(selectedNext)), findsOneWidget);
+    expect(find.text(DateFormatters.formatDate(today)), findsNothing);
 
     final prev = DateTime(today.year, today.month - 1);
     await tester.tap(find.byTooltip('Previous month'));
@@ -92,6 +104,56 @@ void main() {
     expect(find.text('Diaspora today item'), findsOneWidget);
     expect(find.text('Tamil Nadu today item'), findsNothing);
     expect(find.text('Today plan item'), findsNothing);
+  });
+
+  testWidgets('calendar day details use the shared (editable) catalog', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1000, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final today = DateFormatters.dateOnly(DateTime.now());
+    final repository = CulturalRepository([
+      CulturalEntry(
+        id: 'custom-fest',
+        name: 'Custom Observance',
+        region: 'Tamil Nadu, India',
+        regionCategory: Regions.tamilNadu,
+        category: CulturalCategory.festival,
+        description: 'Custom description',
+        significance: 'Custom significance',
+        typicalMonth: today.month,
+        typicalDay: today.day,
+        observedBy: 'Test community',
+      ),
+    ]);
+    final storage = InMemoryStorage();
+    final calendar = CalendarProvider(CalendarRepositoryImpl(storage));
+    final theme = ThemeProvider(storage);
+    final bookmarks = BookmarkProvider(BookmarkRepositoryImpl(storage));
+    final locales = LocaleProvider(storage);
+    await calendar.load();
+    await bookmarks.load();
+    await locales.load();
+
+    await tester.pumpWidget(
+      CALIVAApp(
+        calendarProvider: calendar,
+        themeProvider: theme,
+        bookmarkProvider: bookmarks,
+        localeProvider: locales,
+        culturalRepository: repository,
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Calendar'));
+    await tester.pumpAndSettle();
+
+    // Appears once in the selected-day details and once in the month list.
+    expect(find.text('Custom Observance'), findsNWidgets(2));
+    // Seed-only entries are not shown when they are not in the shared catalog.
+    expect(find.text('Pongal'), findsNothing);
   });
 }
 

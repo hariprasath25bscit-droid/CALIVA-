@@ -533,6 +533,7 @@
   "issueRegionCategory": "Region category must be a known region",
   "issueMonthRange": "Month must be between 1 and 12",
   "issueDayRange": "Day must be between 1 and 31",
+  "issueDayWithoutMonth": "Enter a usual month to set a day, or leave the day empty for year-round practices",
   "issueSourceRequired": "At least one source reference is required",
   "issueSourceUrl": "Source URL must be a valid https URL: {url}",
   "@issueSourceUrl": {
@@ -577,5 +578,14 @@
   "planEmptyBody": "Add a festival preparation, tradition, or cultural milestone to get started.",
   "calendarRegionalFiltersTitle": "Tamil region filters",
   "calendarRegionalFiltersSub": "Show observances for Tamil Nadu or the Tamil diaspora.",
-  "culturalEvents": "Tamil cultural observances"
+  "culturalEvents": "Tamil cultural observances",
+  "sourceCount": "{count, plural, =1{1 source} other{{count} sources}}",
+  "@sourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alreadyInPlan": "This observance is already in your plan."
 }

@@ -77,18 +77,27 @@ class _ContentManagementScreenState extends State<ContentManagementScreen> {
     final confirm = await showAppConfirmDialog(
       context,
       title: context.l10n.removeEntryTitle,
-      message: context.l10n.removeEntryMessage(entry.name),
+      message: context.l10n.removeEntryMessage(
+        context.l10n.localizeEntryName(entry.id, entry.name),
+      ),
       confirmLabel: context.l10n.removeEntryAction,
       destructive: true,
     );
     if (!confirm || !mounted) return;
     final removed = repo.catalog.remove(entry.id);
+    // A removed entry can no longer be opened, so drop its bookmark too —
+    // otherwise the Saved badge would keep counting a missing entry.
+    if (removed && widget.bookmarkProvider.isBookmarked(entry.id)) {
+      await widget.bookmarkProvider.toggle(entry.id);
+    }
     if (!mounted) return;
     if (removed) {
       setState(() {});
       showAppSnackBar(
         context,
-        context.l10n.removedEntryMessage(entry.name),
+        context.l10n.removedEntryMessage(
+          context.l10n.localizeEntryName(entry.id, entry.name),
+        ),
         isSuccess: true,
       );
     }
@@ -98,6 +107,7 @@ class _ContentManagementScreenState extends State<ContentManagementScreen> {
     final theme = Theme.of(context);
     final issues = CulturalContentValidator.validateEntry(entry);
     final isVerified = issues.isEmpty;
+    final name = context.l10n.localizeEntryName(entry.id, entry.name);
     return Card(
       child: ListTile(
         leading: Icon(
@@ -106,10 +116,10 @@ class _ContentManagementScreenState extends State<ContentManagementScreen> {
               ? theme.colorScheme.primary
               : theme.colorScheme.error,
         ),
-        title: Text(entry.name),
+        title: Text(name),
         subtitle: Text(
           '${context.l10n.localizeCulturalCategory(entry.category)} · ${context.l10n.localizeRegion(Regions.regionForEntry(entry))} · '
-          '${entry.sources.length} source(s)'
+          '${context.l10n.sourceCount(entry.sources.length)}'
           '${isVerified ? '' : '\n${issues.map(context.l10n.localizeIssue).join(' · ')}'}',
         ),
         trailing: Row(
@@ -127,12 +137,12 @@ class _ContentManagementScreenState extends State<ContentManagementScreen> {
               ),
             ),
             IconButton(
-              tooltip: context.l10n.editEntryTooltip(entry.name),
+              tooltip: context.l10n.editEntryTooltip(name),
               icon: const Icon(Icons.edit_outlined),
               onPressed: () => _openForm(entry: entry),
             ),
             IconButton(
-              tooltip: context.l10n.removeEntryTooltip(entry.name),
+              tooltip: context.l10n.removeEntryTooltip(name),
               icon: const Icon(Icons.delete_outline),
               onPressed: () => _delete(entry),
             ),

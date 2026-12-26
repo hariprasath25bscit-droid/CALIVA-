@@ -134,11 +134,20 @@ class CalendarProvider extends ChangeNotifier {
 
   int get upcomingThisWeek {
     final today = DateFormatters.dateOnly(DateTime.now());
-    final nextWeek = today.add(const Duration(days: 7));
+    // Seven-day window: today through today + 6 (today + 7 starts next week).
+    final end = today.add(const Duration(days: 7));
     return _events.where((e) {
       final d = DateFormatters.dateOnly(e.date);
-      return !e.completed && !d.isBefore(today) && !d.isAfter(nextWeek);
+      return !e.completed && !d.isBefore(today) && d.isBefore(end);
     }).length;
+  }
+
+  /// Requests notification permission for reminders via the app's shared
+  /// [NotificationService]; returns true when reminders can be scheduled.
+  Future<bool> requestReminderPermission() async {
+    final n = notifications;
+    if (n == null) return true;
+    return n.requestPermission();
   }
 
   Future<void> addEvent(CalendarEvent event) async {

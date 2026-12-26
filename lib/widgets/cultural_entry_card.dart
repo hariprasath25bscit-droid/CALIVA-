@@ -31,6 +31,9 @@ class CulturalEntryCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final month = entry.typicalMonth;
+    final l10n = context.l10n;
+    final name = l10n.localizeEntryName(entry.id, entry.name);
+    final region = l10n.localizeEntryRegion(entry.id, entry.region);
 
     return AnimatedListItem(
       index: index,
@@ -71,15 +74,15 @@ class CulturalEntryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n.localizeEntryName(entry.id, entry.name),
+                        name,
                         style: theme.textTheme.titleMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
                         month == null
-                            ? '${entry.region} · ${context.l10n.yearRoundPractice}'
-                            : '${entry.region} · ${context.l10n.typicallyInMonth(DateFormatters.monthName(month, context.localeCode))}',
+                            ? '$region · ${l10n.yearRoundPractice}'
+                            : '$region · ${l10n.typicallyInMonth(DateFormatters.monthName(month, context.localeCode))}',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -130,8 +133,8 @@ class CulturalEntryCard extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: bookmarked
-                          ? context.l10n.removeBookmarkEntry(entry.name)
-                          : context.l10n.bookmarkEntry(entry.name),
+                          ? l10n.removeBookmarkEntry(name)
+                          : l10n.bookmarkEntry(name),
                       icon: Icon(
                         bookmarked ? Icons.bookmark : Icons.bookmark_border,
                         color: bookmarked ? scheme.primary : null,

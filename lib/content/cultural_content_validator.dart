@@ -41,6 +41,7 @@ class ContentIssue {
       'regionCategory' => 'Region category must be a known region',
       'monthRange' => 'Month must be between 1 and 12',
       'dayRange' => 'Day must be between 1 and 31',
+      'dayWithoutMonth' => 'A day needs a usual month; leave the day empty for year-round practices',
       'sourceRequired' => 'At least one source reference is required',
       'sourceUrl' => 'Source URL must be a valid https URL: $param',
       'historicalSource' =>
@@ -118,17 +119,32 @@ abstract final class CulturalContentValidator {
       );
     }
     final regionCategory = entry.regionCategory;
-    if (regionCategory == null || !Regions.filters.contains(regionCategory)) {
+    if (regionCategory == null ||
+        !Regions.culturalRegions.contains(regionCategory)) {
       issues.add(const ContentIssue.code('regionCategory', 'regionCategory'));
     }
 
     final month = entry.typicalMonth;
-    if (month != null && (month < 1 || month > 12)) {
+    final monthValid = month != null && month >= 1 && month <= 12;
+    if (month != null && !monthValid) {
       issues.add(const ContentIssue.code('typicalMonth', 'monthRange'));
     }
     final day = entry.typicalDay;
-    if (day != null && (day < 1 || day > 31)) {
-      issues.add(const ContentIssue.code('typicalDay', 'dayRange'));
+    if (day != null) {
+      if (day < 1) {
+        issues.add(const ContentIssue.code('typicalDay', 'dayRange'));
+      } else if (month == null) {
+        // A day without a month can never be placed on the calendar.
+        issues.add(const ContentIssue.code('typicalDay', 'dayWithoutMonth'));
+      } else if (monthValid) {
+        // Real month length (leap year so 29 February is accepted).
+        final lastDay = DateTime(2024, month + 1, 0).day;
+        if (day > lastDay) {
+          issues.add(const ContentIssue.code('typicalDay', 'dayRange'));
+        }
+      } else if (day > 31) {
+        issues.add(const ContentIssue.code('typicalDay', 'dayRange'));
+      }
     }
 
     if (entry.sources.isEmpty) {
@@ -191,7 +207,7 @@ abstract final class CulturalContentValidator {
       if (!seenIds.add(entry.id)) {
         issues.add(ContentIssue.code(entry.id, 'duplicateId'));
       }
-      if (!seenNames.add(entry.name.toLowerCase())) {
+      if (!seenNames.add(entry.name.trim().toLowerCase())) {
         issues.add(ContentIssue.code(entry.id, 'duplicateName'));
       }
     }
