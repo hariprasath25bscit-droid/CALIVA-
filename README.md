@@ -52,4 +52,6 @@ flutter run
 flutter build apk --release
 ```
 
-Release APK output: `build/app/outputs/flutter-apk/app-release.apk`
+Release APK output: `build/app/outputs/flutter-apk/app-release.apk`## Development notes
+- Run lutter gen-l10n after changing ARB files.
+- Run dart format . before committing.
