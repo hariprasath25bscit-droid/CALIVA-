@@ -39,7 +39,7 @@ void main() {
     expect(find.text('Discover'), findsWidgets);
     expect(find.text('Saved'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
-    expect(find.text('Your cultural calendar'), findsOneWidget);
+    expect(find.text('Your Tamil cultural calendar'), findsOneWidget);
   });
 
   testWidgets('Discover tab searches and filters cultural entries', (
@@ -67,14 +67,13 @@ void main() {
     await tester.tap(find.text('Discover').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Discover'), findsWidgets);
-    expect(find.textContaining('Explore cultural activities'), findsOneWidget);
+    expect(find.text('Discover Tamil culture'), findsOneWidget);
 
     // Search filters results down to the matching entry.
-    await tester.enterText(find.byType(TextField), 'Diwali');
+    await tester.enterText(find.byType(TextField), 'Pongal');
     await tester.pumpAndSettle();
-    expect(find.text('Diwali (Deepavali)'), findsOneWidget);
-    expect(find.text('Pongal'), findsNothing);
+    expect(find.text('Pongal'), findsWidgets);
+    expect(find.text('Kolam'), findsNothing);
   });
 
   testWidgets('bookmarking in Discover immediately appears in Saved', (
@@ -166,7 +165,7 @@ void main() {
 
     await tester.tap(find.text('My Plan'));
     await tester.pumpAndSettle();
-    expect(find.text('Your plan is empty'), findsOneWidget);
+    expect(find.text('No plans yet'), findsOneWidget);
 
     // Create a dated task with title + description (date defaults to today).
     await tester.tap(find.byType(FloatingActionButton));
@@ -245,8 +244,8 @@ void main() {
     expect(find.text('கண்டறி'), findsWidgets);
     expect(find.text('சேமித்தவை'), findsOneWidget);
     expect(find.text('அமைப்புகள்'), findsOneWidget);
-    // Home heading + stats in Tamil.
-    expect(find.text('உங்கள் கலாச்சார நாட்காட்டி'), findsOneWidget);
+    // Home heading in Tamil.
+    expect(find.text('உங்கள் தமிழ் பண்பாட்டு நாட்காட்டி'), findsOneWidget);
 
     // Calendar month title follows the Tamil locale.
     await tester.tap(find.text('நாட்காட்டி').first);

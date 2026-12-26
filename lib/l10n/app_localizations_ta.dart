@@ -31,7 +31,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get navSettings => 'அமைப்புகள்';
 
   @override
-  String get yourCulturalCalendar => 'உங்கள் கலாச்சார நாட்காட்டி';
+  String get yourCulturalCalendar => 'உங்கள் தமிழ் பண்பாட்டு நாட்காட்டி';
 
   @override
   String get homeSubtitle =>
@@ -79,7 +79,7 @@ class AppLocalizationsTa extends AppLocalizations {
   String get addPlanItem => 'திட்ட உருப்படியைச் சேர்';
 
   @override
-  String get calendarTitle => 'நாட்காட்டி';
+  String get calendarTitle => 'தமிழ் பண்பாட்டு நாட்காட்டி';
 
   @override
   String get previousMonth => 'முந்தைய மாதம்';
@@ -196,25 +196,10 @@ class AppLocalizationsTa extends AppLocalizations {
   String get regionAll => 'அனைத்துப் பகுதிகள்';
 
   @override
-  String get regionIndiaSouthAsia => 'இந்தியா & தெற்கு ஆசியா';
-
-  @override
-  String get regionAsiaPacific => 'ஆசியா-பசிபிக்';
-
-  @override
-  String get regionWorldwide => 'உலகம் முழுவதும்';
-
-  @override
-  String get regionAmericas => 'அமெரிக்காக்கள்';
-
-  @override
-  String get regionAfricaDiaspora => 'ஆப்பிரிக்கா & புலம்பெயர்வு';
-
-  @override
   String get regionGeneral => 'பொது';
 
   @override
-  String get planEmptyTitle => 'உங்கள் திட்டம் காலியாக உள்ளது';
+  String get planEmptyTitle => 'இன்னும் திட்டங்கள் இல்லை';
 
   @override
   String planNothingUnder(String filter) {
@@ -223,7 +208,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get planEmptyMessage =>
-      'தேதியிட்ட பணிகள் அல்லது மைல்கற்களுடன் கலாச்சார நாட்காட்டித் திட்டத்தை உருவாக்கி, நிறைவை இங்கே கண்காணியுங்கள்.';
+      'தொடங்க ஒரு திருவிழா தயாரிப்பு, மரபு அல்லது பண்பாட்டு மைல்கல்லைச் சேர்க்கவும்.';
 
   @override
   String get formNewItem => 'புதிய திட்ட உருப்படி';
@@ -310,7 +295,7 @@ class AppLocalizationsTa extends AppLocalizations {
       'நினைவூட்டல் நேரம் எதிர்காலத்தில் இருக்க வேண்டும்.';
 
   @override
-  String get discoverTitle => 'கண்டறி';
+  String get discoverTitle => 'தமிழ் பண்பாட்டை கண்டறி';
 
   @override
   String get searchHint => 'பண்டிகைகள், மரபுகள், பகுதிகளைத் தேடவும்...';
@@ -595,14 +580,14 @@ class AppLocalizationsTa extends AppLocalizations {
   String get pleaseWait => 'தயவுசெய்து காத்திருக்கவும்…';
 
   @override
-  String get culturalContentSection => 'கலாச்சார உள்ளடக்கம்';
+  String get culturalContentSection => 'தமிழ் பண்பாட்டு உள்ளடக்கம்';
 
   @override
   String get manageContentTitle => 'கலாச்சார உள்ளடக்கத்தை நிர்வகி';
 
   @override
   String get manageContentSub =>
-      'பட்டியல் அமைப்பு, சரிபார்ப்பு நிலை மற்றும் ஆதாரங்கள்';
+      'தமிழ் பண்பாட்டு உள்ளடக்கத்தின் பட்டியல் அமைப்பு, சரிபார்ப்பு நிலை மற்றும் ஆதாரங்கள்';
 
   @override
   String get verifiedLabel => 'சரிபார்க்கப்பட்டது';
@@ -870,4 +855,99 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get issueMalformedEntry => 'தவறான உள்ளீட்டுப் பொருள்';
+
+  @override
+  String get regionTamilNadu => 'தமிழ்நாடு';
+
+  @override
+  String get regionTamilDiaspora => 'தமிழ் புலம்பெயர்';
+
+  @override
+  String get homeHeadline => 'உங்கள் தமிழ் பண்பாட்டு நாட்காட்டி';
+
+  @override
+  String get regionalFilters => 'தமிழ் பகுதி வடிகட்டிகள்';
+
+  @override
+  String get regionalFiltersSub =>
+      'தமிழ்நாடு அல்லது தமிழ் புலம்பெயர் சமூகத்திற்கான கொண்டாட்டங்களைக் காண்பிக்கவும்.';
+
+  @override
+  String get culturalEventsTitle => 'தமிழ் பண்பாட்டு கொண்டாட்டங்கள்';
+
+  @override
+  String noEventsForMonth(Object month) {
+    return '$month மாதத்தில் தமிழ் பண்பாட்டு கொண்டாட்டங்கள் இல்லை.';
+  }
+
+  @override
+  String get homeUpcoming => 'வரவிருக்கும் தமிழ் கொண்டாட்டங்கள்';
+
+  @override
+  String get homeNoEvents =>
+      'அடுத்த சில வாரங்களில் பண்பாட்டு கொண்டாட்டங்கள் இல்லை.';
+
+  @override
+  String get discoverSub =>
+      'சரிபார்க்கப்பட்ட தமிழ் மரபுகள், திருவிழாக்கள் மற்றும் பழக்கவழக்கங்களை ஆராயுங்கள்.';
+
+  @override
+  String get discoverSearchHint =>
+      'தமிழ் மரபுகள், திருவிழாக்கள், பழக்கவழக்கங்களைத் தேடுங்கள்...';
+
+  @override
+  String get guideTitle => 'பண்பாட்டு வழிகாட்டி';
+
+  @override
+  String get guideHeadline => 'தமிழ் பண்பாட்டை ஆராயுங்கள்';
+
+  @override
+  String get guideSub =>
+      'மரபுகள், திருவிழாக்கள், பழக்கவழக்கங்கள் மற்றும் வரலாறு — ஆதாரங்களுடன்.';
+
+  @override
+  String get planTitle => 'என் பண்பாட்டு திட்டம்';
+
+  @override
+  String get planHeadline =>
+      'உங்கள் தமிழ் பண்பாட்டு செயல்பாடுகளைத் திட்டமிடுங்கள்';
+
+  @override
+  String get planSub =>
+      'பணிகள் மற்றும் மைல்கற்களை உருவாக்கி, முடிந்தவற்றைக் கண்காணித்து, வரவிருக்கும் கொண்டாட்டங்களுக்கு தயாராகுங்கள்.';
+
+  @override
+  String get emptyHomeTitle => 'இந்த மாதத்தில் தமிழ் கொண்டாட்டங்கள் இல்லை';
+
+  @override
+  String get emptyHomeMessage =>
+      'வேறு பகுதியை முயற்சிக்கவும் அல்லது உங்கள் சொந்த பண்பாட்டு செயல்பாட்டைத் திட்டத்தில் சேர்க்கவும்.';
+
+  @override
+  String get upcomingEvents => 'வரவிருக்கும் தமிழ் கொண்டாட்டங்கள்';
+
+  @override
+  String get noUpcomingEvents =>
+      'அடுத்த சில வாரங்களில் பண்பாட்டு கொண்டாட்டங்கள் இல்லை.';
+
+  @override
+  String get homeEmptyTitle => 'இந்த மாதத்தில் தமிழ் கொண்டாட்டங்கள் இல்லை';
+
+  @override
+  String get homeEmptyBody =>
+      'வேறு பகுதியை முயற்சிக்கவும் அல்லது உங்கள் சொந்த பண்பாட்டு செயல்பாட்டைத் திட்டத்தில் சேர்க்கவும்.';
+
+  @override
+  String get planEmptyBody =>
+      'தொடங்க ஒரு திருவிழா தயாரிப்பு, மரபு அல்லது பண்பாட்டு மைல்கல்லைச் சேர்க்கவும்.';
+
+  @override
+  String get calendarRegionalFiltersTitle => 'தமிழ் பகுதி வடிகட்டிகள்';
+
+  @override
+  String get calendarRegionalFiltersSub =>
+      'தமிழ்நாடு அல்லது தமிழ் புலம்பெயர் சமூகத்திற்கான கொண்டாட்டங்களைக் காண்பிக்கவும்.';
+
+  @override
+  String get culturalEvents => 'தமிழ் பண்பாட்டு கொண்டாட்டங்கள்';
 }

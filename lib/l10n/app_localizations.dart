@@ -140,7 +140,7 @@ abstract class AppLocalizations {
   /// No description provided for @yourCulturalCalendar.
   ///
   /// In en, this message translates to:
-  /// **'Your cultural calendar'**
+  /// **'Your Tamil cultural calendar'**
   String get yourCulturalCalendar;
 
   /// No description provided for @homeSubtitle.
@@ -230,7 +230,7 @@ abstract class AppLocalizations {
   /// No description provided for @calendarTitle.
   ///
   /// In en, this message translates to:
-  /// **'Calendar'**
+  /// **'Tamil Cultural Calendar'**
   String get calendarTitle;
 
   /// No description provided for @previousMonth.
@@ -419,36 +419,6 @@ abstract class AppLocalizations {
   /// **'All regions'**
   String get regionAll;
 
-  /// No description provided for @regionIndiaSouthAsia.
-  ///
-  /// In en, this message translates to:
-  /// **'India & South Asia'**
-  String get regionIndiaSouthAsia;
-
-  /// No description provided for @regionAsiaPacific.
-  ///
-  /// In en, this message translates to:
-  /// **'Asia-Pacific'**
-  String get regionAsiaPacific;
-
-  /// No description provided for @regionWorldwide.
-  ///
-  /// In en, this message translates to:
-  /// **'Worldwide'**
-  String get regionWorldwide;
-
-  /// No description provided for @regionAmericas.
-  ///
-  /// In en, this message translates to:
-  /// **'Americas'**
-  String get regionAmericas;
-
-  /// No description provided for @regionAfricaDiaspora.
-  ///
-  /// In en, this message translates to:
-  /// **'Africa & Diaspora'**
-  String get regionAfricaDiaspora;
-
   /// No description provided for @regionGeneral.
   ///
   /// In en, this message translates to:
@@ -458,7 +428,7 @@ abstract class AppLocalizations {
   /// No description provided for @planEmptyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your plan is empty'**
+  /// **'No plans yet'**
   String get planEmptyTitle;
 
   /// No description provided for @planNothingUnder.
@@ -470,7 +440,7 @@ abstract class AppLocalizations {
   /// No description provided for @planEmptyMessage.
   ///
   /// In en, this message translates to:
-  /// **'Create a cultural calendar plan with dated tasks or milestones, then track completion here.'**
+  /// **'Add a festival preparation, tradition, or cultural milestone to get started.'**
   String get planEmptyMessage;
 
   /// No description provided for @formNewItem.
@@ -626,7 +596,7 @@ abstract class AppLocalizations {
   /// No description provided for @discoverTitle.
   ///
   /// In en, this message translates to:
-  /// **'Discover'**
+  /// **'Discover Tamil culture'**
   String get discoverTitle;
 
   /// No description provided for @searchHint.
@@ -1088,7 +1058,7 @@ abstract class AppLocalizations {
   /// No description provided for @culturalContentSection.
   ///
   /// In en, this message translates to:
-  /// **'Cultural content'**
+  /// **'Tamil cultural content'**
   String get culturalContentSection;
 
   /// No description provided for @manageContentTitle.
@@ -1100,7 +1070,7 @@ abstract class AppLocalizations {
   /// No description provided for @manageContentSub.
   ///
   /// In en, this message translates to:
-  /// **'Catalog structure, verification status and sources'**
+  /// **'Catalog structure, verification status and sources for Tamil cultural content'**
   String get manageContentSub;
 
   /// No description provided for @verifiedLabel.
@@ -1558,6 +1528,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Malformed entry object'**
   String get issueMalformedEntry;
+
+  /// No description provided for @regionTamilNadu.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil Nadu'**
+  String get regionTamilNadu;
+
+  /// No description provided for @regionTamilDiaspora.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil diaspora'**
+  String get regionTamilDiaspora;
+
+  /// No description provided for @homeHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Tamil cultural calendar'**
+  String get homeHeadline;
+
+  /// No description provided for @regionalFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil region filters'**
+  String get regionalFilters;
+
+  /// No description provided for @regionalFiltersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show observances for Tamil Nadu or the Tamil diaspora.'**
+  String get regionalFiltersSub;
+
+  /// No description provided for @culturalEventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil cultural observances'**
+  String get culturalEventsTitle;
+
+  /// No description provided for @noEventsForMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tamil cultural observances for {month}.'**
+  String noEventsForMonth(Object month);
+
+  /// No description provided for @homeUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Tamil observances'**
+  String get homeUpcoming;
+
+  /// No description provided for @homeNoEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No cultural observances in the next few weeks.'**
+  String get homeNoEvents;
+
+  /// No description provided for @discoverSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore verified Tamil traditions, festivals, and customs.'**
+  String get discoverSub;
+
+  /// No description provided for @discoverSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Tamil traditions, festivals, customs...'**
+  String get discoverSearchHint;
+
+  /// No description provided for @guideTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cultural Guide'**
+  String get guideTitle;
+
+  /// No description provided for @guideHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Tamil culture'**
+  String get guideHeadline;
+
+  /// No description provided for @guideSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditions, festivals, customs and history — backed by sources.'**
+  String get guideSub;
+
+  /// No description provided for @planTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Cultural Plan'**
+  String get planTitle;
+
+  /// No description provided for @planHeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan your Tamil cultural activities'**
+  String get planHeadline;
+
+  /// No description provided for @planSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Create tasks and milestones, track what\'s done, and stay ready for upcoming observances.'**
+  String get planSub;
+
+  /// No description provided for @emptyHomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tamil observances this month'**
+  String get emptyHomeTitle;
+
+  /// No description provided for @emptyHomeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another region or add your own cultural activity to the plan.'**
+  String get emptyHomeMessage;
+
+  /// No description provided for @upcomingEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming Tamil observances'**
+  String get upcomingEvents;
+
+  /// No description provided for @noUpcomingEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'No cultural observances in the next few weeks.'**
+  String get noUpcomingEvents;
+
+  /// No description provided for @homeEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Tamil observances this month'**
+  String get homeEmptyTitle;
+
+  /// No description provided for @homeEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another region or add your own cultural activity to the plan.'**
+  String get homeEmptyBody;
+
+  /// No description provided for @planEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a festival preparation, tradition, or cultural milestone to get started.'**
+  String get planEmptyBody;
+
+  /// No description provided for @calendarRegionalFiltersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil region filters'**
+  String get calendarRegionalFiltersTitle;
+
+  /// No description provided for @calendarRegionalFiltersSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Show observances for Tamil Nadu or the Tamil diaspora.'**
+  String get calendarRegionalFiltersSub;
+
+  /// No description provided for @culturalEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Tamil cultural observances'**
+  String get culturalEvents;
 }
 
 class _AppLocalizationsDelegate

@@ -1,5 +1,6 @@
 import 'package:caliva/models/calendar_event.dart';
 import 'package:caliva/models/cultural_entry.dart';
+import 'package:caliva/repositories/cultural_repository.dart';
 import 'package:caliva/services/cultural_guide_service.dart';
 import 'package:caliva/utilities/date_formatters.dart';
 import 'package:caliva/utilities/regions.dart';
@@ -117,28 +118,19 @@ void main() {
 
   group('Regions', () {
     test('guide entries map to their cultural regions', () {
-      CulturalEntry byId(String id) =>
-          CulturalGuideService.entries.firstWhere((e) => e.id == id);
-      expect(Regions.regionForEntry(byId('pongal')), Regions.indiaSouthAsia);
-      expect(Regions.regionForEntry(byId('diwali')), Regions.indiaSouthAsia);
-      expect(
-        Regions.regionForEntry(byId('lunar-new-year')),
-        Regions.asiaPacific,
-      );
-      expect(Regions.regionForEntry(byId('eid-al-fitr')), Regions.worldwide);
-      expect(Regions.regionForEntry(byId('kwanzaa')), Regions.africaDiaspora);
-      expect(Regions.regionForEntry(byId('dia-de-muertos')), Regions.americas);
+      final repo = CulturalRepository();
+      CulturalEntry byId(String id) => repo.all.firstWhere((e) => e.id == id);
+      expect(Regions.regionForEntry(byId('pongal')), Regions.tamilNadu);
+      expect(Regions.regionForEntry(byId('kolam')), Regions.tamilNadu);
     });
 
     test('matches: All passes everything, a region passes only itself', () {
-      expect(Regions.matches(Regions.all, Regions.americas), isTrue);
+      expect(Regions.matches(Regions.all, Regions.tamilNadu), isTrue);
+      expect(Regions.matches(Regions.all, Regions.tamilDiaspora), isTrue);
+      expect(Regions.matches(Regions.tamilNadu, Regions.tamilNadu), isTrue);
+      expect(Regions.matches(Regions.tamilNadu, Regions.tamilDiaspora), isFalse);
       expect(Regions.matches(Regions.all, Regions.general), isTrue);
-      expect(Regions.matches(Regions.americas, Regions.americas), isTrue);
-      expect(
-        Regions.matches(Regions.americas, Regions.indiaSouthAsia),
-        isFalse,
-      );
-      expect(Regions.matches(Regions.americas, Regions.general), isFalse);
+      expect(Regions.matches(Regions.tamilNadu, Regions.general), isFalse);
     });
 
     test('event region round-trips and defaults for legacy JSON', () {
@@ -146,21 +138,26 @@ void main() {
         id: 'r1',
         title: 'T',
         description: '',
-        date: DateTime(2027, 1, 14),
-        region: Regions.indiaSouthAsia,
-        createdAt: DateTime(2026, 12, 24),
+        date: DateTime(2026, 1, 1),
+        category: EventCategory.festival,
+        region: Regions.tamilNadu,
+        createdAt: DateTime(2026, 1, 1),
       );
-      expect(
-        CalendarEvent.fromJson(event.toJson()).region,
-        Regions.indiaSouthAsia,
-      );
+      final decoded = CalendarEvent.fromJson(event.toJson());
+      expect(decoded.region, Regions.tamilNadu);
 
-      final legacy = Map<String, dynamic>.from(event.toJson())
-        ..remove('region');
-      expect(CalendarEvent.fromJson(legacy).region, 'General');
+      final legacy = CalendarEvent.fromJson({
+        'id': 'old',
+        'title': 'Old',
+        'description': '',
+        'date': '2026-01-01T00:00:00.000',
+        'category': 'Task',
+        'completed': false,
+        'createdAt': '2026-01-01T00:00:00.000',
+      });
+      expect(legacy.region, Regions.general);
     });
   });
-
   group('Validators', () {
     test('title is required and bounded', () {
       expect(Validators.requiredTitle(''), isNotNull);

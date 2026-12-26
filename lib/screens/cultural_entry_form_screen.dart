@@ -86,7 +86,7 @@ class _CulturalEntryFormScreenState extends State<CulturalEntryFormScreen> {
     _day = TextEditingController(text: e?.typicalDay?.toString() ?? '');
     _observedBy = TextEditingController(text: e?.observedBy ?? '');
     _category = e?.category ?? CulturalCategory.festival;
-    _regionCategory = e?.regionCategory ?? Regions.worldwide;
+    _regionCategory = e?.regionCategory ?? Regions.tamilNadu;
     _month = e?.typicalMonth;
     if (e == null || e.sources.isEmpty) {
       _sources.add(_SourceControllers(null));

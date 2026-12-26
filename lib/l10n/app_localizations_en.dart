@@ -31,7 +31,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSettings => 'Settings';
 
   @override
-  String get yourCulturalCalendar => 'Your cultural calendar';
+  String get yourCulturalCalendar => 'Your Tamil cultural calendar';
 
   @override
   String get homeSubtitle =>
@@ -79,7 +79,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addPlanItem => 'Add plan item';
 
   @override
-  String get calendarTitle => 'Calendar';
+  String get calendarTitle => 'Tamil Cultural Calendar';
 
   @override
   String get previousMonth => 'Previous month';
@@ -198,25 +198,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get regionAll => 'All regions';
 
   @override
-  String get regionIndiaSouthAsia => 'India & South Asia';
-
-  @override
-  String get regionAsiaPacific => 'Asia-Pacific';
-
-  @override
-  String get regionWorldwide => 'Worldwide';
-
-  @override
-  String get regionAmericas => 'Americas';
-
-  @override
-  String get regionAfricaDiaspora => 'Africa & Diaspora';
-
-  @override
   String get regionGeneral => 'General';
 
   @override
-  String get planEmptyTitle => 'Your plan is empty';
+  String get planEmptyTitle => 'No plans yet';
 
   @override
   String planNothingUnder(String filter) {
@@ -225,7 +210,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planEmptyMessage =>
-      'Create a cultural calendar plan with dated tasks or milestones, then track completion here.';
+      'Add a festival preparation, tradition, or cultural milestone to get started.';
 
   @override
   String get formNewItem => 'New plan item';
@@ -309,7 +294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderPastError => 'The reminder time must be in the future.';
 
   @override
-  String get discoverTitle => 'Discover';
+  String get discoverTitle => 'Discover Tamil culture';
 
   @override
   String get searchHint => 'Search festivals, traditions, regions...';
@@ -589,14 +574,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pleaseWait => 'Please waitâ€¦';
 
   @override
-  String get culturalContentSection => 'Cultural content';
+  String get culturalContentSection => 'Tamil cultural content';
 
   @override
   String get manageContentTitle => 'Manage cultural content';
 
   @override
   String get manageContentSub =>
-      'Catalog structure, verification status and sources';
+      'Catalog structure, verification status and sources for Tamil cultural content';
 
   @override
   String get verifiedLabel => 'Verified';
@@ -861,4 +846,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get issueMalformedEntry => 'Malformed entry object';
+
+  @override
+  String get regionTamilNadu => 'Tamil Nadu';
+
+  @override
+  String get regionTamilDiaspora => 'Tamil diaspora';
+
+  @override
+  String get homeHeadline => 'Your Tamil cultural calendar';
+
+  @override
+  String get regionalFilters => 'Tamil region filters';
+
+  @override
+  String get regionalFiltersSub =>
+      'Show observances for Tamil Nadu or the Tamil diaspora.';
+
+  @override
+  String get culturalEventsTitle => 'Tamil cultural observances';
+
+  @override
+  String noEventsForMonth(Object month) {
+    return 'No Tamil cultural observances for $month.';
+  }
+
+  @override
+  String get homeUpcoming => 'Upcoming Tamil observances';
+
+  @override
+  String get homeNoEvents => 'No cultural observances in the next few weeks.';
+
+  @override
+  String get discoverSub =>
+      'Explore verified Tamil traditions, festivals, and customs.';
+
+  @override
+  String get discoverSearchHint =>
+      'Search Tamil traditions, festivals, customs...';
+
+  @override
+  String get guideTitle => 'Cultural Guide';
+
+  @override
+  String get guideHeadline => 'Explore Tamil culture';
+
+  @override
+  String get guideSub =>
+      'Traditions, festivals, customs and history — backed by sources.';
+
+  @override
+  String get planTitle => 'My Cultural Plan';
+
+  @override
+  String get planHeadline => 'Plan your Tamil cultural activities';
+
+  @override
+  String get planSub =>
+      'Create tasks and milestones, track what\'s done, and stay ready for upcoming observances.';
+
+  @override
+  String get emptyHomeTitle => 'No Tamil observances this month';
+
+  @override
+  String get emptyHomeMessage =>
+      'Try another region or add your own cultural activity to the plan.';
+
+  @override
+  String get upcomingEvents => 'Upcoming Tamil observances';
+
+  @override
+  String get noUpcomingEvents =>
+      'No cultural observances in the next few weeks.';
+
+  @override
+  String get homeEmptyTitle => 'No Tamil observances this month';
+
+  @override
+  String get homeEmptyBody =>
+      'Try another region or add your own cultural activity to the plan.';
+
+  @override
+  String get planEmptyBody =>
+      'Add a festival preparation, tradition, or cultural milestone to get started.';
+
+  @override
+  String get calendarRegionalFiltersTitle => 'Tamil region filters';
+
+  @override
+  String get calendarRegionalFiltersSub =>
+      'Show observances for Tamil Nadu or the Tamil diaspora.';
+
+  @override
+  String get culturalEvents => 'Tamil cultural observances';
 }

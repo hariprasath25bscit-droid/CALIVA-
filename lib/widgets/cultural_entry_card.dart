@@ -71,7 +71,7 @@ class CulturalEntryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        entry.name,
+                        context.l10n.localizeEntryName(entry.id, entry.name),
                         style: theme.textTheme.titleMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -88,7 +88,7 @@ class CulturalEntryCard extends StatelessWidget {
                       ),
                       const Gap(height: AppSpacing.xs),
                       Text(
-                        entry.description,
+                        context.l10n.localizeEntryDescription(entry.id, entry.description),
                         style: theme.textTheme.bodyMedium,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

@@ -538,7 +538,7 @@ class _ObservanceTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     return Semantics(
       label:
-          '${entry.name}, ${DateFormatters.formatDate(date, context.localeCode)}, '
+          '${context.l10n.localizeEntryName(entry.id, entry.name)}, ${DateFormatters.formatDate(date, context.localeCode)}, '
           '${context.l10n.localizeRegion(Regions.regionForEntry(entry))}',
       button: true,
       onTap: onTap,
@@ -561,7 +561,7 @@ class _ObservanceTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(entry.name, style: theme.textTheme.titleSmall),
+                      Text(context.l10n.localizeEntryName(entry.id, entry.name), style: theme.textTheme.titleSmall),
                       Text(
                         '${DateFormatters.formatDate(date, context.localeCode)} · ${context.l10n.localizeRegion(Regions.regionForEntry(entry))}',
                         style: theme.textTheme.bodySmall?.copyWith(
@@ -571,7 +571,7 @@ class _ObservanceTile extends StatelessWidget {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        entry.description,
+                        context.l10n.localizeEntryDescription(entry.id, entry.description),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -585,8 +585,8 @@ class _ObservanceTile extends StatelessWidget {
                   children: [
                     IconButton(
                       tooltip: bookmarked
-                          ? context.l10n.removeBookmarkEntry(entry.name)
-                          : context.l10n.bookmarkEntry(entry.name),
+                          ? context.l10n.removeBookmarkEntry(context.l10n.localizeEntryName(entry.id, entry.name))
+                          : context.l10n.bookmarkEntry(context.l10n.localizeEntryName(entry.id, entry.name)),
                       icon: Icon(
                         bookmarked ? Icons.bookmark : Icons.bookmark_border,
                         color: bookmarked ? scheme.primary : null,

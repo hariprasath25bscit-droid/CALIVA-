@@ -20,25 +20,20 @@ void main() {
       }
     });
 
-    test('categories cover festivals, traditions, customs and history', () {
-      final categories = repo.all.map((e) => e.category).toSet();
-      expect(categories, containsAll(CulturalCategory.all));
-      expect(
-        repo.byCategory(CulturalCategory.tradition).map((e) => e.id),
-        contains('japanese-tea-ceremony'),
-      );
-      expect(
-        repo.byCategory(CulturalCategory.custom).map((e) => e.id),
-        contains('kolam'),
-      );
-      expect(
-        repo.byCategory(CulturalCategory.historical).map((e) => e.id),
-        contains('gregorian-calendar'),
-      );
-    });
+    test('categories cover Tamil cultural content types present in seed', () {
+    final repo = CulturalRepository();
+    final categories = repo.all.map((e) => e.category).toSet();
+    expect(categories, contains(CulturalCategory.festival));
+    expect(categories, contains(CulturalCategory.custom));
+    for (final entry in repo.all) {
+      expect(CulturalCategory.all, contains(entry.category));
+      expect(entry.region.isNotEmpty, isTrue);
+      expect(Regions.filters, contains(entry.regionCategory));
+    }
+  });
 
-    test('regional filtering narrows by coarse region', () {
-      final india = repo.byRegion(Regions.indiaSouthAsia);
+  test('regional filtering narrows by coarse region', () {
+      final india = repo.byRegion(Regions.tamilNadu);
       expect(india.map((e) => e.id), contains('pongal'));
       expect(india.map((e) => e.id), isNot(contains('vesak')));
       expect(repo.byRegion(Regions.all), hasLength(repo.all.length));
@@ -48,9 +43,9 @@ void main() {
       final results = repo.query(
         search: 'harvest',
         category: CulturalCategory.festival,
-        region: Regions.indiaSouthAsia,
+        region: Regions.tamilNadu,
       );
-      expect(results.map((e) => e.id), containsAll(['pongal', 'onam']));
+      expect(results.map((e) => e.id), contains('pongal'));
       expect(
         results.every((e) => e.category == CulturalCategory.festival),
         isTrue,
@@ -64,14 +59,19 @@ void main() {
       expect(kolam.nextOccurrence(from: from), from);
     });
 
-    test('unverified historical background is absent, not invented', () {
-      // Pongal has no verified historicalBackground in the catalog yet;
-      // the UI must say so rather than show a guess.
-      expect(repo.byId('pongal')!.hasHistoricalBackground, isFalse);
-      expect(repo.byId('hanukkah')!.hasHistoricalBackground, isTrue);
-    });
+    test('historical background is shown only when verified by a source', () {
+    final repo = CulturalRepository();
+    for (final entry in repo.all) {
+      if (entry.historicalBackground == null) {
+        expect(entry.historicalBackground, isNull);
+      } else {
+        expect(entry.historicalBackground!.trim().isNotEmpty, isTrue);
+        expect(entry.sources, isNotEmpty);
+      }
+    }
+  });
 
-    test('entry JSON round-trips incl. sources and null fields', () {
+  test('entry JSON round-trips incl. sources and null fields', () {
       final kolam = repo.byId('kolam')!;
       final restored = CulturalEntry.fromJson(kolam.toJson());
       expect(restored.id, kolam.id);

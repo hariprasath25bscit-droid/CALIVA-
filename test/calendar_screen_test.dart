@@ -41,10 +41,10 @@ void main() {
     final today = DateFormatters.dateOnly(DateTime.now());
     await calendar.addEvent(_event('Today plan item', today));
     await calendar.addEvent(
-      _event('Americas today item', today, region: 'Americas'),
+      _event('Diaspora today item', today, region: 'Tamil diaspora'),
     );
     await calendar.addEvent(
-      _event('India today item', today, region: 'India & South Asia'),
+      _event('Tamil Nadu today item', today, region: 'Tamil Nadu'),
     );
 
     await tester.pumpWidget(
@@ -85,12 +85,12 @@ void main() {
     expect(find.text(thisMonth), findsOneWidget);
 
     // Regional filter narrows today's plan items.
-    final americasChip = find.widgetWithText(ChoiceChip, 'Americas');
-    await tester.ensureVisible(americasChip);
-    await tester.tap(americasChip);
+    final regionChip = find.widgetWithText(ChoiceChip, 'Tamil diaspora');
+    await tester.ensureVisible(regionChip);
+    await tester.tap(regionChip);
     await tester.pumpAndSettle();
-    expect(find.text('Americas today item'), findsOneWidget);
-    expect(find.text('India today item'), findsNothing);
+    expect(find.text('Diaspora today item'), findsOneWidget);
+    expect(find.text('Tamil Nadu today item'), findsNothing);
     expect(find.text('Today plan item'), findsNothing);
   });
 }

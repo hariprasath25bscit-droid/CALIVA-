@@ -1,4 +1,4 @@
-﻿{
+{
   "@@locale": "en",
   "appTitle": "CALIVA",
   "navHome": "Home",
@@ -7,7 +7,7 @@
   "navDiscover": "Discover",
   "navSaved": "Saved",
   "navSettings": "Settings",
-  "yourCulturalCalendar": "Your cultural calendar",
+  "yourCulturalCalendar": "Your Tamil cultural calendar",
   "homeSubtitle": "Discover traditions, plan dated tasks and milestones, and track what you have completed.",
   "statToday": "Today",
   "statWeek": "This week",
@@ -22,7 +22,7 @@
   "nothingPlannedTitle": "Nothing planned yet",
   "nothingPlannedMessage": "Add a dated task, milestone or festival to start building your cultural calendar plan.",
   "addPlanItem": "Add plan item",
-  "calendarTitle": "Calendar",
+  "calendarTitle": "Tamil Cultural Calendar",
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
   "todayButton": "Today",
@@ -33,17 +33,50 @@
   "addItemOnDay": "Add item on this day",
   "culturalObservances": "Cultural observances",
   "culturalObservancesInMonth": "Cultural observances in {month}",
-  "@culturalObservancesInMonth": { "placeholders": { "month": { "type": "String" } } },
+  "@culturalObservancesInMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "todaySuffix": ", today",
   "plannedItems": "{count, plural, =1{1 planned item} other{{count} planned items}}",
-  "@plannedItems": { "placeholders": { "count": { "type": "int" } } },
+  "@plannedItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "observanceItems": "{count, plural, =1{1 cultural observance} other{{count} cultural observances}}",
-  "@observanceItems": { "placeholders": { "count": { "type": "int" } } },
+  "@observanceItems": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "myPlanTitle": "My Plan",
   "planSummary": "{pending} pending Â· {completed} completed",
-  "@planSummary": { "placeholders": { "pending": { "type": "int" }, "completed": { "type": "int" } } },
+  "@planSummary": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "completed": {
+        "type": "int"
+      }
+    }
+  },
   "planOverdueSuffix": " Â· {count} overdue",
-  "@planOverdueSuffix": { "placeholders": { "count": { "type": "int" } } },
+  "@planOverdueSuffix": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "listTab": "List",
   "calendarTab": "Calendar",
   "filterAll": "All",
@@ -59,16 +92,17 @@
   "culturalCategoryCustom": "Custom",
   "culturalCategoryHistorical": "Historical",
   "regionAll": "All regions",
-  "regionIndiaSouthAsia": "India & South Asia",
-  "regionAsiaPacific": "Asia-Pacific",
-  "regionWorldwide": "Worldwide",
-  "regionAmericas": "Americas",
-  "regionAfricaDiaspora": "Africa & Diaspora",
   "regionGeneral": "General",
-  "planEmptyTitle": "Your plan is empty",
+  "planEmptyTitle": "No plans yet",
   "planNothingUnder": "Nothing under â€œ{filter}â€",
-  "@planNothingUnder": { "placeholders": { "filter": { "type": "String" } } },
-  "planEmptyMessage": "Create a cultural calendar plan with dated tasks or milestones, then track completion here.",
+  "@planNothingUnder": {
+    "placeholders": {
+      "filter": {
+        "type": "String"
+      }
+    }
+  },
+  "planEmptyMessage": "Add a festival preparation, tradition, or cultural milestone to get started.",
   "formNewItem": "New plan item",
   "formEditItem": "Edit plan item",
   "titleLabel": "Title *",
@@ -85,44 +119,110 @@
   "deleteItem": "Delete",
   "deleteConfirmTitle": "Delete this item?",
   "deleteConfirmMessage": "â€œ{title}â€ will be removed from your plan.",
-  "@deleteConfirmMessage": { "placeholders": { "title": { "type": "String" } } },
+  "@deleteConfirmMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "cancel": "Cancel",
   "confirm": "Confirm",
   "undo": "Undo",
   "deletedMessage": "Deleted â€œ{title}â€",
-  "@deletedMessage": { "placeholders": { "title": { "type": "String" } } },
+  "@deletedMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
   "addedToPlanDialog": "Added to your plan",
   "changesSavedDialog": "Changes saved to your plan",
-  "reminderLabel": "Remind me",
+  "reminderLabel": "Reminder",
   "reminderAt": "Reminder: {dateTime}",
-  "@reminderAt": { "placeholders": { "dateTime": { "type": "String" } } },
+  "@reminderAt": {
+    "placeholders": {
+      "dateTime": {
+        "type": "String"
+      }
+    }
+  },
   "reminderPastError": "The reminder time must be in the future.",
-  "discoverTitle": "Discover",
+  "discoverTitle": "Discover Tamil culture",
   "searchHint": "Search festivals, traditions, regions...",
   "allCategories": "All categories",
   "recommendedForYou": "Recommended for you",
   "becauseSaved": "Because you saved {name}",
-  "@becauseSaved": { "placeholders": { "name": { "type": "String" } } },
+  "@becauseSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "relatedToPlan": "Related to festivals in your plan",
   "comingUpOn": "Coming up Â· {date}",
-  "@comingUpOn": { "placeholders": { "date": { "type": "String" } } },
+  "@comingUpOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "exploreActivitiesCount": "Explore cultural activities Â· {count}",
-  "@exploreActivitiesCount": { "placeholders": { "count": { "type": "int" } } },
+  "@exploreActivitiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "exploreActivities": "Explore cultural activities",
   "noMatchesTitle": "No matches found",
   "noMatchesMessage": "Try another search term, category or region â€” for example â€œharvestâ€, â€œIndiaâ€ or â€œlightsâ€.",
   "yearRoundPractice": "year-round practice",
   "nextDateLabel": "Next: {date}",
-  "@nextDateLabel": { "placeholders": { "date": { "type": "String" } } },
+  "@nextDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "typicallyInMonth": "typically {month}",
-  "@typicallyInMonth": { "placeholders": { "month": { "type": "String" } } },
+  "@typicallyInMonth": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
   "bookmarkEntry": "Bookmark {name}",
-  "@bookmarkEntry": { "placeholders": { "name": { "type": "String" } } },
+  "@bookmarkEntry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removeBookmarkEntry": "Remove {name} bookmark",
-  "@removeBookmarkEntry": { "placeholders": { "name": { "type": "String" } } },
+  "@removeBookmarkEntry": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "savedTitle": "Saved",
   "yourBookmarks": "{count, plural, =1{Your bookmarks Â· 1} other{Your bookmarks Â· {count}}}",
-  "@yourBookmarks": { "placeholders": { "count": { "type": "int" } } },
+  "@yourBookmarks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noBookmarksTitle": "No bookmarks yet",
   "noBookmarksMessage": "Tap the bookmark icon on any cultural entry in Discover to save it here for quick access.",
   "exploreActivitiesButton": "Explore cultural activities",
@@ -131,18 +231,45 @@
   "historicalBackgroundLabel": "Historical background",
   "sourcesLabel": "Sources",
   "historicalUnavailable": "Historical background for {name} is not yet available. CALIVA publishes only verified information and will show this section once a reliable source has been added.",
-  "@historicalUnavailable": { "placeholders": { "name": { "type": "String" } } },
+  "@historicalUnavailable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sourceUnavailable": "A source reference for {name} is not yet available. CALIVA publishes only verified information and will show this section once a reliable source has been added.",
-  "@sourceUnavailable": { "placeholders": { "name": { "type": "String" } } },
+  "@sourceUnavailable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "couldNotOpenSource": "Could not open the source in your browser.",
   "yearRoundNoFixedDate": "Year-round practice Â· no fixed date",
   "observedByPrefix": "Observed by",
   "bookmarkThisInfo": "Bookmark this information",
   "bookmarkedTapRemove": "Bookmarked â€” tap to remove",
   "addNamedToPlan": "Add {name} to my plan",
-  "@addNamedToPlan": { "placeholders": { "name": { "type": "String" } } },
+  "@addNamedToPlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "addedNamedToPlan": "Added â€œ{name}â€ to My Plan for {date}",
-  "@addedNamedToPlan": { "placeholders": { "name": { "type": "String" }, "date": { "type": "String" } } },
+  "@addedNamedToPlan": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "lunarNote": "Note: lunar and lunisolar festivals shift by a few weeks each year. CALIVA stores the usual Gregorian date â€” adjust it in My Plan if needed.",
   "settingsTitle": "Settings",
   "appearanceLabel": "Appearance",
@@ -159,10 +286,22 @@
   "myPlanSection": "My Plan",
   "clearCompletedItems": "Clear completed items",
   "completedCountSub": "{count} completed",
-  "@completedCountSub": { "placeholders": { "count": { "type": "int" } } },
+  "@completedCountSub": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "clearCompletedConfirmTitle": "Clear completed items?",
   "clearCompletedConfirmMessage": "{count} completed item(s) will be removed from your plan.",
-  "@clearCompletedConfirmMessage": { "placeholders": { "count": { "type": "int" } } },
+  "@clearCompletedConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "clearAction": "Clear",
   "clearCompletedDone": "Completed items cleared.",
   "noCompletedToClear": "No completed items to clear.",
@@ -179,53 +318,149 @@
   "aboutBody": "CALIVA is your guide to cultural calendars â€” helping you discover, understand and preserve cultural heritage. Create a plan with dated tasks and milestones, review upcoming activities, and track completion.\n\nAll of your plan data stays on this device (offline-first).\n\nVersion 1.0.0",
   "loadingPlanSemantics": "Loading your cultural calendar plan",
   "markDone": "Mark {name} as done",
-  "@markDone": { "placeholders": { "name": { "type": "String" } } },
+  "@markDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "markNotDone": "Mark {name} as not done",
-  "@markNotDone": { "placeholders": { "name": { "type": "String" } } },
+  "@markNotDone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "doneLabel": "Done",
   "notifChannelName": "Plan reminders",
   "notifChannelDesc": "Reminders for planned activities",
   "notifTitleFallback": "Plan reminder",
   "notifDueTodayAt": "Due today at {time}",
-  "@notifDueTodayAt": { "placeholders": { "time": { "type": "String" } } },
+  "@notifDueTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "notifDueTomorrowAt": "Due tomorrow at {time}",
-  "@notifDueTomorrowAt": { "placeholders": { "time": { "type": "String" } } },
+  "@notifDueTomorrowAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "notifDueOn": "On {date} at {time}",
-  "@notifDueOn": { "placeholders": { "date": { "type": "String" }, "time": { "type": "String" } } },
+  "@notifDueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
   "pleaseWait": "Please waitâ€¦",
-  "culturalContentSection": "Cultural content",
+  "culturalContentSection": "Tamil cultural content",
   "manageContentTitle": "Manage cultural content",
-  "manageContentSub": "Catalog structure, verification status and sources",
+  "manageContentSub": "Catalog structure, verification status and sources for Tamil cultural content",
   "verifiedLabel": "Verified",
   "incompleteLabel": "Incomplete",
   "verifiedCountLabel": "Verified ({count})",
-  "@verifiedCountLabel": { "placeholders": { "count": { "type": "int" } } },
+  "@verifiedCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "incompleteCountLabel": "Incomplete ({count})",
-  "@incompleteCountLabel": { "placeholders": { "count": { "type": "int" } } },
+  "@incompleteCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "noVerifiedEntries": "No verified entries.",
   "allVerifiedMessage": "Every entry currently passes publishing validation.",
   "exportCatalogTooltip": "Export catalog JSON",
   "editEntryTooltip": "Edit {name}",
-  "@editEntryTooltip": { "placeholders": { "name": { "type": "String" } } },
+  "@editEntryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removeEntryTooltip": "Remove {name}",
-  "@removeEntryTooltip": { "placeholders": { "name": { "type": "String" } } },
+  "@removeEntryTooltip": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removeEntryTitle": "Remove this entry?",
   "removeEntryMessage": "â€œ{name}â€ will be removed from the cultural catalog. Bookmarks pointing to it will no longer resolve.",
-  "@removeEntryMessage": { "placeholders": { "name": { "type": "String" } } },
+  "@removeEntryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "removeEntryAction": "Remove",
   "removedEntryMessage": "Removed â€œ{name}â€",
-  "@removedEntryMessage": { "placeholders": { "name": { "type": "String" } } },
+  "@removedEntryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "addEntry": "Add entry",
   "catalogCopied": "Catalog JSON copied (version {version}, {count} entries)",
-  "@catalogCopied": { "placeholders": { "version": { "type": "int" }, "count": { "type": "int" } } },
+  "@catalogCopied": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "catalogSummary": "Catalog v{version} Â· {count} entries Â· {verified} verified",
-  "@catalogSummary": { "placeholders": { "version": { "type": "int" }, "count": { "type": "int" }, "verified": { "type": "int" } } },
+  "@catalogSummary": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      },
+      "verified": {
+        "type": "int"
+      }
+    }
+  },
   "catalogAuditNote": "Verified entries pass all publishing checks (required fields, controlled category/region, valid dates, and at least one reliable source). Incomplete entries are never presented as final content. Duplicate ids and names are rejected.",
   "cannotSaveTitle": "Cannot save this entry",
   "backAction": "Back",
   "okAction": "OK",
   "savedEntryMessage": "Saved â€œ{name}â€",
-  "@savedEntryMessage": { "placeholders": { "name": { "type": "String" } } },
+  "@savedEntryMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "editCulturalEntry": "Edit cultural entry",
   "addCulturalEntry": "Add cultural entry",
   "fieldName": "Name *",
@@ -248,7 +483,13 @@
   "sourcesRequiredLabel": "Sources *",
   "sourcesRequiredNote": "At least one reliable source (https) is required. Entries without a source cannot be saved.",
   "sourceNumber": "Source {number}",
-  "@sourceNumber": { "placeholders": { "number": { "type": "int" } } },
+  "@sourceNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
   "removeSourceTooltip": "Remove source",
   "sourceTitleLabel": "Source title",
   "sourceTitleHint": "e.g. Pongal | Britannica",
@@ -258,8 +499,13 @@
   "addAnotherSource": "Add another source",
   "fixingIssuesNote": "Note: fixing validation issues and saving will update this entry in the catalog.",
   "aroundDay": "(around day {day})",
-  "@aroundDay": { "placeholders": { "day": { "type": "int" } } },
-  "reminderLabel": "Reminder",
+  "@aroundDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
   "reminderOff": "No reminder",
   "reminderOn": "Remind me",
   "reminderWhen": "Reminder time",
@@ -268,16 +514,34 @@
   "reminderPast": "Reminder time is in the past; it will not be scheduled.",
   "fieldRequired": "Required",
   "issueEmpty": "{field} must not be empty",
-  "@issueEmpty": { "placeholders": { "field": { "type": "String" } } },
+  "@issueEmpty": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
   "issueSlug": "ID must be a lowercase slug (a-z, 0-9, -)",
   "issueCategory": "Category must be one of {options}",
-  "@issueCategory": { "placeholders": { "options": { "type": "String" } } },
+  "@issueCategory": {
+    "placeholders": {
+      "options": {
+        "type": "String"
+      }
+    }
+  },
   "issueRegionCategory": "Region category must be a known region",
   "issueMonthRange": "Month must be between 1 and 12",
   "issueDayRange": "Day must be between 1 and 31",
   "issueSourceRequired": "At least one source reference is required",
   "issueSourceUrl": "Source URL must be a valid https URL: {url}",
-  "@issueSourceUrl": { "placeholders": { "url": { "type": "String" } } },
+  "@issueSourceUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
   "issueHistoricalSource": "Historical information requires a source reference",
   "issueDuplicateId": "Duplicate ID in catalog",
   "issueDuplicateName": "Duplicate name in catalog",
@@ -286,5 +550,32 @@
   "issueJsonObject": "Expected an object with entries",
   "issueEntriesList": "Entries must be a list",
   "issueEntryObject": "Each entry must be an object",
-  "issueMalformedEntry": "Malformed entry object"
+  "issueMalformedEntry": "Malformed entry object",
+  "regionTamilNadu": "Tamil Nadu",
+  "regionTamilDiaspora": "Tamil diaspora",
+  "homeHeadline": "Your Tamil cultural calendar",
+  "regionalFilters": "Tamil region filters",
+  "regionalFiltersSub": "Show observances for Tamil Nadu or the Tamil diaspora.",
+  "culturalEventsTitle": "Tamil cultural observances",
+  "noEventsForMonth": "No Tamil cultural observances for {month}.",
+  "homeUpcoming": "Upcoming Tamil observances",
+  "homeNoEvents": "No cultural observances in the next few weeks.",
+  "discoverSub": "Explore verified Tamil traditions, festivals, and customs.",
+  "discoverSearchHint": "Search Tamil traditions, festivals, customs...",
+  "guideTitle": "Cultural Guide",
+  "guideHeadline": "Explore Tamil culture",
+  "guideSub": "Traditions, festivals, customs and history — backed by sources.",
+  "planTitle": "My Cultural Plan",
+  "planHeadline": "Plan your Tamil cultural activities",
+  "planSub": "Create tasks and milestones, track what's done, and stay ready for upcoming observances.",
+  "emptyHomeTitle": "No Tamil observances this month",
+  "emptyHomeMessage": "Try another region or add your own cultural activity to the plan.",
+  "upcomingEvents": "Upcoming Tamil observances",
+  "noUpcomingEvents": "No cultural observances in the next few weeks.",
+  "homeEmptyTitle": "No Tamil observances this month",
+  "homeEmptyBody": "Try another region or add your own cultural activity to the plan.",
+  "planEmptyBody": "Add a festival preparation, tradition, or cultural milestone to get started.",
+  "calendarRegionalFiltersTitle": "Tamil region filters",
+  "calendarRegionalFiltersSub": "Show observances for Tamil Nadu or the Tamil diaspora.",
+  "culturalEvents": "Tamil cultural observances"
 }
