@@ -88,7 +88,10 @@ class CulturalEntryCard extends StatelessWidget {
                       ),
                       const Gap(height: AppSpacing.xs),
                       Text(
-                        context.l10n.localizeEntryDescription(entry.id, entry.description),
+                        context.l10n.localizeEntryDescription(
+                          entry.id,
+                          entry.description,
+                        ),
                         style: theme.textTheme.bodyMedium,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,

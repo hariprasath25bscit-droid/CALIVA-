@@ -36,7 +36,10 @@ class GuideDetailScreen extends StatelessWidget {
       CalendarEvent(
         id: 'guide-${entry.id}-${date.year}',
         title: context.l10n.localizeEntryName(entry.id, entry.name),
-        description: context.l10n.localizeEntryDescription(entry.id, entry.description),
+        description: context.l10n.localizeEntryDescription(
+          entry.id,
+          entry.description,
+        ),
         date: date,
         category: EventCategory.festival,
         region: Regions.regionForEntry(entry),
@@ -115,8 +118,12 @@ class GuideDetailScreen extends StatelessWidget {
               final bookmarked = bookmarkProvider.isBookmarked(entry.id);
               return IconButton(
                 tooltip: bookmarked
-                    ? context.l10n.removeBookmarkEntry(context.l10n.localizeEntryName(entry.id, entry.name))
-                    : context.l10n.bookmarkEntry(context.l10n.localizeEntryName(entry.id, entry.name)),
+                    ? context.l10n.removeBookmarkEntry(
+                        context.l10n.localizeEntryName(entry.id, entry.name),
+                      )
+                    : context.l10n.bookmarkEntry(
+                        context.l10n.localizeEntryName(entry.id, entry.name),
+                      ),
                 icon: Icon(
                   bookmarked ? Icons.bookmark : Icons.bookmark_border,
                   color: bookmarked ? scheme.primary : null,
@@ -133,7 +140,10 @@ class GuideDetailScreen extends StatelessWidget {
           children: [
             const CulturalBand(height: 64),
             const Gap(),
-            Text(context.l10n.localizeEntryName(entry.id, entry.name), style: theme.textTheme.headlineSmall),
+            Text(
+              context.l10n.localizeEntryName(entry.id, entry.name),
+              style: theme.textTheme.headlineSmall,
+            ),
             const Gap(height: AppSpacing.xs),
             Text(
               '${context.l10n.localizeEntryRegion(entry.id, entry.region)} · ${context.l10n.observedByPrefix} ${context.l10n.localizeEntryObservedBy(entry.id, entry.observedBy)}',
@@ -173,23 +183,40 @@ class GuideDetailScreen extends StatelessWidget {
             const Gap(),
             SectionHeader(title: context.l10n.howCelebrated),
             const Gap(height: AppSpacing.sm),
-            Text(context.l10n.localizeEntryDescription(entry.id, entry.description), style: theme.textTheme.bodyLarge),
+            Text(
+              context.l10n.localizeEntryDescription(
+                entry.id,
+                entry.description,
+              ),
+              style: theme.textTheme.bodyLarge,
+            ),
             const Gap(),
             SectionHeader(title: context.l10n.whyItMatters),
             const Gap(height: AppSpacing.sm),
-            Text(context.l10n.localizeEntrySignificance(entry.id, entry.significance), style: theme.textTheme.bodyLarge),
+            Text(
+              context.l10n.localizeEntrySignificance(
+                entry.id,
+                entry.significance,
+              ),
+              style: theme.textTheme.bodyLarge,
+            ),
             const Gap(),
             SectionHeader(title: context.l10n.historicalBackgroundLabel),
             const Gap(height: AppSpacing.sm),
             if (entry.hasHistoricalBackground)
               Text(
-                context.l10n.localizeEntryHistorical(entry.id, entry.historicalBackground)!,
+                context.l10n.localizeEntryHistorical(
+                  entry.id,
+                  entry.historicalBackground,
+                )!,
                 style: theme.textTheme.bodyLarge,
               )
             else
               _unavailableCard(
                 context,
-                context.l10n.historicalUnavailable(context.l10n.localizeEntryName(entry.id, entry.name)),
+                context.l10n.historicalUnavailable(
+                  context.l10n.localizeEntryName(entry.id, entry.name),
+                ),
               ),
             const Gap(),
             SectionHeader(title: context.l10n.sourcesLabel),
@@ -197,7 +224,9 @@ class GuideDetailScreen extends StatelessWidget {
             if (entry.sources.isEmpty)
               _unavailableCard(
                 context,
-                context.l10n.sourceUnavailable(context.l10n.localizeEntryName(entry.id, entry.name)),
+                context.l10n.sourceUnavailable(
+                  context.l10n.localizeEntryName(entry.id, entry.name),
+                ),
               )
             else
               for (final source in entry.sources) ...[
@@ -235,7 +264,9 @@ class GuideDetailScreen extends StatelessWidget {
             ),
             const Gap(height: AppSpacing.sm),
             AppPrimaryButton(
-              label: context.l10n.addNamedToPlan(context.l10n.localizeEntryName(entry.id, entry.name)),
+              label: context.l10n.addNamedToPlan(
+                context.l10n.localizeEntryName(entry.id, entry.name),
+              ),
               icon: Icons.add_task_outlined,
               onPressed: () => _addToPlan(context),
             ),

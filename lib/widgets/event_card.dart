@@ -36,6 +36,12 @@ class EventCard extends StatelessWidget {
         ? AppColors.completed
         : AppColors.forCategory(context, event.category);
 
+    final title = context.l10n.localizePlanTitle(event.id, event.title);
+    final description = context.l10n.localizePlanDescription(
+      event.id,
+      event.description,
+    );
+
     final titleStyle = theme.textTheme.titleSmall?.copyWith(
       fontSize: 15,
       decoration: event.completed ? TextDecoration.lineThrough : null,
@@ -43,7 +49,7 @@ class EventCard extends StatelessWidget {
     );
 
     final semanticsLabel =
-        '${event.title}, '
+        '$title, '
         '${DateFormatters.formatDate(event.date, context.localeCode)}, ${context.l10n.localizeCategory(event.category)}, '
         '${event.completed ? context.l10n.doneLabel : DateFormatters.relativeLabel(event.date, locale: context.localeCode)}';
 
@@ -108,11 +114,11 @@ class EventCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(event.title, style: titleStyle),
-                      if (event.description.isNotEmpty) ...[
+                      Text(title, style: titleStyle),
+                      if (description.isNotEmpty) ...[
                         const SizedBox(height: 2),
                         Text(
-                          event.description,
+                          description,
                           style: theme.textTheme.bodyMedium?.copyWith(
                             color: scheme.onSurfaceVariant,
                           ),
@@ -173,8 +179,8 @@ class EventCard extends StatelessWidget {
                 // Completion toggle: labelled, >=48dp target via padding.
                 Semantics(
                   label: event.completed
-                      ? context.l10n.markNotDone(event.title)
-                      : context.l10n.markDone(event.title),
+                      ? context.l10n.markNotDone(title)
+                      : context.l10n.markDone(title),
                   child: Checkbox(
                     value: event.completed,
                     onChanged: (_) => onToggleCompleted(event),

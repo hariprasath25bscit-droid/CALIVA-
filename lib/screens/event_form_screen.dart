@@ -43,6 +43,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   bool _reminderEnabled = false;
   late TimeOfDay _reminderTime;
   bool _saving = false;
+  bool _localizedInitial = false;
 
   bool get _isEdit => widget.event != null;
 
@@ -62,6 +63,19 @@ class _EventFormScreenState extends State<EventFormScreen> {
     _reminderTime = rem != null
         ? TimeOfDay(hour: rem.hour, minute: rem.minute)
         : const TimeOfDay(hour: 9, minute: 0);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final existing = widget.event;
+    if (existing == null || _localizedInitial) return;
+    _localizedInitial = true;
+    _title.text = context.l10n.localizePlanTitle(existing.id, existing.title);
+    _description.text = context.l10n.localizePlanDescription(
+      existing.id,
+      existing.description,
+    );
   }
 
   @override
@@ -138,7 +152,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
     final confirm = await showAppConfirmDialog(
       context,
       title: context.l10n.deleteConfirmTitle,
-      message: context.l10n.deleteConfirmMessage(widget.event!.title),
+      message: context.l10n.deleteConfirmMessage(
+        context.l10n.localizePlanTitle(widget.event!.id, widget.event!.title),
+      ),
       confirmLabel: context.l10n.deleteItem,
       destructive: true,
     );

@@ -1,4 +1,4 @@
-﻿import 'package:caliva/providers/bookmark_provider.dart';
+import 'package:caliva/providers/bookmark_provider.dart';
 import 'package:caliva/repositories/bookmark_repository.dart';
 import 'package:caliva/services/storage_service.dart';
 import 'package:flutter_test/flutter_test.dart';

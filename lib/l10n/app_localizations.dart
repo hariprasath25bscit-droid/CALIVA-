@@ -182,7 +182,7 @@ abstract class AppLocalizations {
   /// No description provided for @guideTeaserBody.
   ///
   /// In en, this message translates to:
-  /// **'Pongal, Diwali, Eid, Vesak and more â€” discover, understand, preserve.'**
+  /// **'Pongal, Kolam, Puthandu and more â€” discover, understand, preserve.'**
   String get guideTeaserBody;
 
   /// No description provided for @guideTooltip.

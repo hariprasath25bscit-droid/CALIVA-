@@ -71,7 +71,9 @@ class _PlanScreenState extends State<PlanScreen> {
     if (!context.mounted) return;
     showAppSnackBar(
       context,
-      context.l10n.deletedMessage(event.title),
+      context.l10n.deletedMessage(
+        context.l10n.localizePlanTitle(event.id, event.title),
+      ),
       actionLabel: context.l10n.undo,
       onAction: () => provider.addEvent(event),
     );

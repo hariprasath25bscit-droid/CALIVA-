@@ -20,11 +20,14 @@ abstract final class Regions {
   static String regionForEntry(CulturalEntry entry) {
     if (entry.regionCategory != null) return entry.regionCategory!;
     return switch (entry.id) {
-      'pongal' || 'kolam' || 'tamil-new-year' || 'thaipusam' || 'jallikattu' ||
+      'pongal' ||
+      'kolam' ||
+      'tamil-new-year' ||
+      'thaipusam' ||
+      'jallikattu' ||
       'karthigai-deepam' ||
       'aadi-perukku' ||
-      'navaratri-golu' =>
-        tamilNadu,
+      'navaratri-golu' => tamilNadu,
       _ => tamilDiaspora,
     };
   }

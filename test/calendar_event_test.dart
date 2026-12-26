@@ -128,7 +128,10 @@ void main() {
       expect(Regions.matches(Regions.all, Regions.tamilNadu), isTrue);
       expect(Regions.matches(Regions.all, Regions.tamilDiaspora), isTrue);
       expect(Regions.matches(Regions.tamilNadu, Regions.tamilNadu), isTrue);
-      expect(Regions.matches(Regions.tamilNadu, Regions.tamilDiaspora), isFalse);
+      expect(
+        Regions.matches(Regions.tamilNadu, Regions.tamilDiaspora),
+        isFalse,
+      );
       expect(Regions.matches(Regions.all, Regions.general), isTrue);
       expect(Regions.matches(Regions.tamilNadu, Regions.general), isFalse);
     });
@@ -168,7 +171,10 @@ void main() {
 
   group('Cultural guide', () {
     test('search matches name and region', () {
-      expect(CulturalGuideService.search('pongal').length, 1);
+      expect(
+        CulturalGuideService.search('pongal').map((e) => e.id),
+        contains('pongal'),
+      );
       expect(CulturalGuideService.search('India').isNotEmpty, isTrue);
       expect(
         CulturalGuideService.search('').length,

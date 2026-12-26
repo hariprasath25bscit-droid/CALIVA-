@@ -54,7 +54,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get guideTeaserBody =>
-      'Pongal, Diwali, Eid, Vesak and more â€” discover, understand, preserve.';
+      'Pongal, Kolam, Puthandu and more â€” discover, understand, preserve.';
 
   @override
   String get guideTooltip => 'Cultural guide';

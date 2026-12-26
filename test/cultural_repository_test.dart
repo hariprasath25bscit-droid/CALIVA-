@@ -21,18 +21,18 @@ void main() {
     });
 
     test('categories cover Tamil cultural content types present in seed', () {
-    final repo = CulturalRepository();
-    final categories = repo.all.map((e) => e.category).toSet();
-    expect(categories, contains(CulturalCategory.festival));
-    expect(categories, contains(CulturalCategory.custom));
-    for (final entry in repo.all) {
-      expect(CulturalCategory.all, contains(entry.category));
-      expect(entry.region.isNotEmpty, isTrue);
-      expect(Regions.filters, contains(entry.regionCategory));
-    }
-  });
+      final repo = CulturalRepository();
+      final categories = repo.all.map((e) => e.category).toSet();
+      expect(categories, contains(CulturalCategory.festival));
+      expect(categories, contains(CulturalCategory.custom));
+      for (final entry in repo.all) {
+        expect(CulturalCategory.all, contains(entry.category));
+        expect(entry.region.isNotEmpty, isTrue);
+        expect(Regions.filters, contains(entry.regionCategory));
+      }
+    });
 
-  test('regional filtering narrows by coarse region', () {
+    test('regional filtering narrows by coarse region', () {
       final india = repo.byRegion(Regions.tamilNadu);
       expect(india.map((e) => e.id), contains('pongal'));
       expect(india.map((e) => e.id), isNot(contains('vesak')));
@@ -60,18 +60,18 @@ void main() {
     });
 
     test('historical background is shown only when verified by a source', () {
-    final repo = CulturalRepository();
-    for (final entry in repo.all) {
-      if (entry.historicalBackground == null) {
-        expect(entry.historicalBackground, isNull);
-      } else {
-        expect(entry.historicalBackground!.trim().isNotEmpty, isTrue);
-        expect(entry.sources, isNotEmpty);
+      final repo = CulturalRepository();
+      for (final entry in repo.all) {
+        if (entry.historicalBackground == null) {
+          expect(entry.historicalBackground, isNull);
+        } else {
+          expect(entry.historicalBackground!.trim().isNotEmpty, isTrue);
+          expect(entry.sources, isNotEmpty);
+        }
       }
-    }
-  });
+    });
 
-  test('entry JSON round-trips incl. sources and null fields', () {
+    test('entry JSON round-trips incl. sources and null fields', () {
       final kolam = repo.byId('kolam')!;
       final restored = CulturalEntry.fromJson(kolam.toJson());
       expect(restored.id, kolam.id);

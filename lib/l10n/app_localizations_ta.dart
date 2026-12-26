@@ -54,7 +54,7 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get guideTeaserBody =>
-      'பொங்கல், தீபாவளி, ஈத், வெசாக் மற்றும் பல — கண்டறியுங்கள், புரிந்துகொள்ளுங்கள், பாதுகாப்புங்கள்.';
+      'பொங்கல், கோலம், புத்தாண்டு மற்றும் பல — கண்டறியுங்கள், புரிந்துகொள்ளுங்கள், பாதுகாப்புங்கள்.';
 
   @override
   String get guideTooltip => 'கலாச்சார வழிகாட்டி';
